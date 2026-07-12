@@ -1,0 +1,27 @@
+{ pkgs, ... }:
+
+{
+  programs.kitty = {
+    enable = true;
+
+    font = {
+      name = "JetBrainsMono Nerd Font";
+      package = pkgs.nerd-fonts.jetbrains-mono;
+      size = 13;
+    };
+
+    themeFile = "Floraverse"; # or any theme from the kitty-themes collection
+
+    settings = {
+      background_opacity = "0.7";
+      background_blur = 1;
+      scrollback_lines = 10000;
+      enable_audio_bell = false;
+      confirm_os_window_close = 0;
+    };
+
+    keybindings = {
+      "ctrl+shift+t" = "new_tab_with_cwd";
+    };
+  };
+}

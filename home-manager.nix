@@ -1,0 +1,37 @@
+{ config, pkgs, inputs, ... }:
+
+{
+  imports = [
+    # All the packages
+    ./home/packages.nix
+
+    #All the configs for the packages
+    ./home/bash.nix
+    ./home/fastfetch.nix
+    ./home/gtk.nix
+    ./home/kitty.nix
+    ./home/nixcord.nix
+    ./home/plasma.nix
+    ./home/zen-browser.nix
+    ./home/zsh.nix
+  ];
+
+  home.username = "audxius";
+  home.homeDirectory = "/home/audxius";
+  home.stateVersion = "25.05";
+
+  programs.git = {
+    enable = true;
+    settings = {
+    user.name = "Audxius";
+    user.email = "audxius@protonmail.com";
+    safe.directory = "/etc/nixos";
+    };
+  };
+
+  # Makes it so I dont need sudo to edit some files
+  home.sessionVariables = {
+    SUDO_EDITOR = "nvim";
+    EDITOR = "nvim";
+  };
+}
