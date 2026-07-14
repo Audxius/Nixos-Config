@@ -71,8 +71,22 @@
   services.xserver.enable = false;
 
   # Enable the KDE Plasma Desktop Environment.
-  services.displayManager.ly.enable = true;
   services.desktopManager.plasma6.enable = true;
+  
+  # Ly log in manager
+  services.displayManager.ly = {
+    enable = true;
+    settings = {
+      animation = "colormix";       # "doom" / "matrix" / "colormix"
+      bigclock = "en";          # large ASCII clock above the box
+      clock = "%H:%M:%S";
+      hide_borders = true;      # cleaner with animations
+      clear_password = true;
+      numlock = true;        # numlock on at the login screen
+      fg = 3;                # UI text color (see table below)
+      bg = 0;
+    };
+  };
 
   # Enable CUPS to print documents.
   services.printing.enable = true;
@@ -122,6 +136,7 @@
     konsole
     elisa
     kate
+    kde-gtk-config
     okular
     discover
     qrca

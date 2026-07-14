@@ -5,9 +5,18 @@
 
   programs.plasma = {
     enable = true;
-    workspace.lookAndFeel = "org.kde.breezedark.desktop";
-    workspace.wallpaper = ../wallpapers/Tenerife.JPG; 
+    
+    # Start with an empty session
+    session.sessionRestore.restoreOpenApplicationsOnLogin = "startWithEmptySession";
 
+    # Makes it so numlock is on by default
+    input.keyboard.numlockOnStartup = "on";
+
+    workspace = {
+      lookAndFeel = "org.kde.breezedark.desktop";
+      theme = "oxygen";
+      wallpaper = ../wallpapers/Tenerife.JPG;
+    };
     # Launch terminal
     shortcuts.plasmashell."manage activities" = "none";
     hotkeys.commands."launch-terminal" = {
@@ -16,7 +25,7 @@
       command = "kitty";
     };
 
-    # Close apps
+    # Shorctuts for the top right bar functionality
     shortcuts.kwin = {
       "Window Close" = [ "Meta+C" "Alt+F4" ];
       "Window Maximize" = "Meta+X";   # toggles: maximize <-> restore
@@ -67,7 +76,6 @@
               launchers = [
                 "applications:org.kde.dolphin.desktop"
                 "applications:zen-beta.desktop"
-                "applications:kitty.desktop"
               ];
             };
           }
