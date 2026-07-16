@@ -9,6 +9,7 @@
       enable = true;
       highlight = "fg=#8a8a8a";
     };
+    setOptions = [ "INTERACTIVE_COMMENTS" ];
     syntaxHighlighting.enable = true;  # valid commands green, typos red
     enableCompletion = true;
     historySubstringSearch.enable = true;  # up-arrow filters by what you typed

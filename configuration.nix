@@ -47,6 +47,19 @@
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  # don't list a hundred generations in the boot menu
+  boot.loader.systemd-boot.configurationLimit = 10;
+
+  # keep 2 weeks of rollback, collect garbage weekly
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+
+  # dedupe identical store files via hardlinks
+  nix.settings.auto-optimise-store = true;
+
   networking.hostName = "wither"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
@@ -73,20 +86,38 @@
   # Enable the KDE Plasma Desktop Environment.
   services.desktopManager.plasma6.enable = true;
   
-  # Ly log in manager
   services.displayManager.ly = {
-    enable = true;
-    settings = {
-      animation = "colormix";       # "doom" / "matrix" / "colormix"
-      bigclock = "en";          # large ASCII clock above the box
-      clock = "%H:%M:%S";
-      hide_borders = true;      # cleaner with animations
-      clear_password = true;
-      numlock = true;        # numlock on at the login screen
-      fg = 3;                # UI text color (see table below)
-      bg = 0;
-    };
+  enable = true;
+  settings = {
+    # --- render mode ---
+    full_color = false;              # 8-color mode — TTY consoles ignore 24-bit color
+
+    # --- animation: Conway's Game of Life ---
+    animation = "gameoflife";
+    gameoflife_fg = "0x40000003";        # bright green cells (0x03 green + 0x40000000 bright)
+    gameoflife_initial_density = 0.35;   # 0.1 sparse .. 0.7+ chaotic
+    gameoflife_frame_delay = 8;          # lower = faster (6 is the default)
+    gameoflife_entropy_interval = 12;    # reseed noise so it never dies off
+                                         # 0 = pure Conway (eventually stabilizes)
+
+    # --- clock ---
+    bigclock = "en";
+    clock = "%H:%M:%S";
+
+    # --- colors ---
+    # 8-color codes: 0x01 black, 0x02 red, 0x03 green, 0x04 yellow,
+    #                0x05 blue, 0x06 magenta, 0x07 cyan, 0x08 white
+    # flags (add to the code): 0x40000000 bright, 0x01000000 bold
+    fg       = "0x40000008";         # bright white text
+    bg       = "0x0001";             # black
+    error_fg = "0x41000002";         # bright + bold red
+
+    # --- behavior ---
+    hide_borders   = false;
+    clear_password = true;
+    numlock        = true;
   };
+};
 
   # Enable CUPS to print documents.
   services.printing.enable = true;

@@ -1,4 +1,4 @@
-{ config, pkgs, inputs, ... }:
+{ config, lib, pkgs, inputs, ... }:
 
 {
   imports = [
@@ -34,4 +34,7 @@
     SUDO_EDITOR = "nvim";
     EDITOR = "nvim";
   };
+
+  # Makes it so overrides the gtk backups so it doesnt break rebuilds
+  home.file."${config.xdg.configHome}/gtk-2.0/gtkrc".force = lib.mkForce true;
 }
