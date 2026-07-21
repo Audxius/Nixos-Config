@@ -54,6 +54,7 @@ snow - declarative nixos package manager (kinda)
   snow -Ss <query>                           search packages (like the website)
   snow -S <pkg> [<pkg> ...] [--comment "x"]  install package(s): edit packages.nix, rebuild, commit, push
                                              (with a batch, every package gets the comment)
+  snow -Syu                                  update flake inputs, rebuild, commit, push
   snow -R <pkg> [<pkg> ...]                  remove package(s) + their comments, rebuild, commit, push
   snow sync                                  add + commit + pull + push, fully sync with the repo
   snow rebuild                               rebuild the system from /etc/nixos
@@ -99,6 +100,22 @@ HELPEOF
               fi
             fi
             sudo GIT_SSH_COMMAND="$gitssh" git -C $flake push && echo "snow: in sync with remote"
+            ;;
+          -Syu)
+            sudo nix flake update --flake $flake
+            echo "snow: flake updated, rebuilding..."
+            if sudo nixos-rebuild switch --flake $flake#wither; then
+              sudo git -C $flake add flake.lock
+              if ! sudo git -C $flake diff --cached --quiet; then
+                sudo git -C $flake commit -m "snow update: $(date +%F)" > /dev/null
+                sudo GIT_SSH_COMMAND="$gitssh" git -C $flake push
+              fi
+              echo "snow: system up to date"
+            else
+              sudo git -C $flake checkout flake.lock
+              echo "snow: rebuild failed, flake.lock reverted"
+              return 1
+            fi
             ;;
           -S)
             shift
@@ -232,7 +249,7 @@ HELPEOF
           files=$( (cd /etc/nixos 2>/dev/null && ls *.nix 2>/dev/null); (cd /etc/nixos/home 2>/dev/null && ls *.nix 2>/dev/null) )
           COMPREPLY=( $(compgen -W "$files" -- "$cur") )
         elif [ "$COMP_CWORD" -eq 1 ]; then
-          COMPREPLY=( $(compgen -W "-S -R -Ss sync rebuild edit --help status log push pull diff add commit" -- "$cur") )
+          COMPREPLY=( $(compgen -W "-S -R -Ss -Syu sync rebuild edit --help status log push pull diff add commit" -- "$cur") )
         fi
       }
       complete -F _snow_completions snow

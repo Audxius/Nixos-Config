@@ -18,5 +18,9 @@
     vlc
     # oxygen plasma style
     kdePackages.oxygen
+    proton-vpn
+    niri
+    unityhub
+    godot
   ];
 }

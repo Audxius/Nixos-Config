@@ -55,10 +55,10 @@
         # "moreQuickReacts" -> moreQuickReactions
         moreQuickReactions.enable = true;
 
-        # "autoTranslate" -> translate plugin with autoTranslate on
+        # "autoTranslate" -> translate plugin with autoTranslate off
         translate = {
           enable = true;
-          autoTranslate = true;
+          autoTranslate = false;
         };
 
         # "jumptToTop" -> jumpTo (jump to start/bottom of channel, Equicord-only)
