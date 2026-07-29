@@ -11,11 +11,16 @@
 
     # Makes it so numlock is on by default
     input.keyboard.numlockOnStartup = "on";
+    
+    # Lockscreen wallpaper
+    kscreenlocker = {
+      appearance.wallpaper = ../wallpapers/city.jpg;
+    };
 
     workspace = {
       lookAndFeel = "org.kde.breezedark.desktop";
       theme = "oxygen";
-      wallpaper = ../wallpapers/Tenerife.JPG;
+      wallpaper = ../wallpapers/tower.jpg;
     };
     # Launch terminal
     shortcuts.plasmashell."manage activities" = "none";
@@ -75,6 +80,7 @@
             iconTasks = {
               launchers = [
                 "applications:org.kde.dolphin.desktop"
+                "applications:discord.desktop"
                 "applications:zen-beta.desktop"
               ];
             };

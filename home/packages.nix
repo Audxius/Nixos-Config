@@ -25,5 +25,11 @@
     yt-dlp
     # Needed for yt-dlp
     ffmpeg
+    # needed for work
+    unixtools.netstat
+    # Also for work
+    iperf3
+    # Irgi darbo reikalai
+    ethtool
   ];
 }

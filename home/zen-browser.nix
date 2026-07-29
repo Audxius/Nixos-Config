@@ -23,7 +23,7 @@
         return-youtube-dislikes
         privacy-badger
         adnauseam
-        youtube-shorts-block
+        df-youtube
       ];
 
       search = {
