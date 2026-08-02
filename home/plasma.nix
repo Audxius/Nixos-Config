@@ -19,7 +19,7 @@
 
     workspace = {
       lookAndFeel = "org.kde.breezedark.desktop";
-      theme = "oxygen";
+      # theme = "oxygen";
       wallpaper = ../wallpapers/tower.jpg;
     };
     # Launch terminal
