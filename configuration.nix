@@ -20,6 +20,14 @@
        users.audxius = import ./home-manager.nix;   
   };
 
+#  users.extraGroups.docker.members = [ "audxius" ];
+  virtualisation.docker.rootless = {
+    enable = true;
+    setSocketVariable = true;
+#    storageDriver = "btrfs";
+  };
+#virtualisation.docker.enable = true;
+
   # System-level git (/etc/gitconfig): lets Nix/git trust the root-owned
   # repo and gives root an identity so autoUpgrade can commit the lock file.
   # This also installs git system-wide.
