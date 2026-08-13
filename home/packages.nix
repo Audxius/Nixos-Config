@@ -21,5 +21,6 @@
     godot
     yt-dlp
     ffmpeg
+    lutris
   ];
 }
