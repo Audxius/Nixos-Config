@@ -33,7 +33,7 @@
       nvim() {
         for f in "$@"; do
           if [ -e "$f" ] && [ ! -w "$f" ]; then
-            sudoedit "$@"
+            nvim "$@"
             return
           fi
         done
@@ -77,9 +77,9 @@ HELPEOF
               return 1
             fi
             if [ -e "$flake/$1" ]; then
-              sudoedit "$flake/$1"
+              nvim "$flake/$1"
             elif [ -e "$flake/home/$1" ]; then
-              sudoedit "$flake/home/$1"
+              nvim "$flake/home/$1"
             else
               echo "snow: $1 not found in $flake or $flake/home"
               return 1

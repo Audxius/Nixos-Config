@@ -22,5 +22,6 @@
     yt-dlp
     ffmpeg
     lutris
+    fd
   ];
 }
