@@ -37,10 +37,10 @@
       "Window Minimize" = "Meta+Z";
     };
 
-    #Disables kde wallet bs 
+    # Added this back from ente auth
     configFile.kwalletrc = {
-      Wallet.Enabled = false;
-      "org.freedesktop.secrets".apiEnabled = false;
+      Wallet.Enabled = true;
+      "org.freedesktop.secrets".apiEnabled = true;
     };
 
     # Keyboard layouts: US + Lithuanian, toggle with Meta+Space

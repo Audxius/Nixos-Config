@@ -10,7 +10,6 @@
     zellij
     ripgrep
     neovim
-    brave
     onlyoffice-desktopeditors
     telegram-desktop
     kdePackages.filelight
@@ -23,5 +22,7 @@
     ffmpeg
     lutris
     fd
+    brave-origin
+    ente-auth
   ];
 }

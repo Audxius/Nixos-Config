@@ -115,9 +115,11 @@
   # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
 
-  # Enable the X11 windowing system. (I DISABLED THIS)
-  # You can disable this if you're only using the Wayland session.
-  services.xserver.enable = false;
+  # Auto unlock KDE wallet 
+  security.pam.services = {
+    login.kwallet.enable = true;
+    ly.kwallet.enable = true;
+  };
 
   # Enable the KDE Plasma Desktop Environment.
   services.desktopManager.plasma6.enable = true;
