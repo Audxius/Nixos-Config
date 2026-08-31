@@ -99,6 +99,10 @@
   networking.hostName = "wither"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
+  networking.hosts = {
+    "192.168.8.216" = [ "budget.stronghold.home" ];
+  };
+
   nix.settings.experimental-features = ["nix-command" "flakes"];
   nix.settings.warn-dirty = false;
 
@@ -114,11 +118,15 @@
 
   # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
+  
+ # Added this for tailscale 
+  security.polkit.enable = true;
 
   # Auto unlock KDE wallet 
   security.pam.services = {
     login.kwallet.enable = true;
     ly.kwallet.enable = true;
+    tailscale.enable = true;
   };
 
   # Enable the KDE Plasma Desktop Environment.

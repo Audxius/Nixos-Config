@@ -24,5 +24,6 @@
     fd
     brave-origin
     ente-auth
+    trayscale
   ];
 }
