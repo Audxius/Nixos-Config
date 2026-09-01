@@ -19,17 +19,21 @@
        extraSpecialArgs = { inherit inputs; };
        users.audxius = import ./home-manager.nix;   
   };
+ 
+  systemd.tmpfiles.rules = [
+       "Z /etc/nixos 0755 audxius users - -"
+  ];
 
-  users.extraGroups.docker.members = [ "audxius" ];
-  virtualisation.docker.rootless = {
-    enable = true;
-    setSocketVariable = true;
-  };
+  #users.extraGroups.docker.members = [ "audxius" ];
+  #virtualisation.docker.rootless = {
+  #  enable = true;
+  #  setSocketVariable = true;
+  #};
 
-  virtualisation.docker.daemon.settings = {
-  data-root = "/home/audxius/Documents/docker";
-  };
-#virtualisation.docker.enable = true;
+  #virtualisation.docker.daemon.settings = {
+  #data-root = "/home/audxius/Documents/docker";
+  #};
+  #virtualisation.docker.enable = true;
 
   # System-level git (/etc/gitconfig): lets Nix/git trust the root-owned
   # repo and gives root an identity so autoUpgrade can commit the lock file.
@@ -119,19 +123,20 @@
   # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
   
- # Added this for tailscale 
-  security.polkit.enable = true;
-
   # Auto unlock KDE wallet 
   security.pam.services = {
     login.kwallet.enable = true;
     ly.kwallet.enable = true;
-    tailscale.enable = true;
   };
 
   # Enable the KDE Plasma Desktop Environment.
   services.desktopManager.plasma6.enable = true;
   
+  services.tailscale = {
+    enable = true;
+    extraSetFlags = [ "--operator=audxius" ];
+  };
+
   services.displayManager.ly = {
   enable = true;
   settings = {

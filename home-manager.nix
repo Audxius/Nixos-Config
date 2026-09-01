@@ -14,6 +14,7 @@
     ./home/plasma.nix
     ./home/zen-browser.nix
     ./home/zsh.nix
+    ./home/zellij.nix
   ];
 
   home.username = "audxius";

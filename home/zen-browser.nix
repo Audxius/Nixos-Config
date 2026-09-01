@@ -23,7 +23,7 @@
         return-youtube-dislikes
         privacy-badger
         adnauseam
-        df-youtube
+	remove-youtube-s-suggestions # RYS — hides suggestions, feed, comments, shorts
       ];
 
       search = {

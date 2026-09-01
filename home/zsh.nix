@@ -33,7 +33,7 @@
       nvim() {
         for f in "$@"; do
           if [ -e "$f" ] && [ ! -w "$f" ]; then
-            nvim "$@"
+            sudo -E nvim "$@"
             return
           fi
         done
