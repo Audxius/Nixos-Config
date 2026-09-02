@@ -25,5 +25,8 @@
     brave-origin
     ente-auth
     trayscale
+    signal-desktop
+    obsidian
+    caprine
   ];
 }
