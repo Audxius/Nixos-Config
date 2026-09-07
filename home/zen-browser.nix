@@ -15,6 +15,7 @@
         "signon.rememberSignons" = false;    # stop offering to save passwords
         "signon.autofillForms" = false;      # stop autofilling from built-in manager
         "signon.generation.enabled" = false; # stop suggesting generated passwords
+	"zen.theme.hide-unified-extensions-button" = false; # stops warning 
       };
       extensions.packages = with inputs.firefox-addons.packages.${pkgs.stdenv.hostPlatform.system}; [
         #ublock-origin
