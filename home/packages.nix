@@ -27,11 +27,7 @@
     trayscale
     signal-desktop
     obsidian
-    caprine
     krita
-    dotnet-sdk_10
-    aseprite
-    pinta
-==== BASE ====
+    kdePackages.kcalc
   ];
 }
