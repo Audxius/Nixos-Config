@@ -16,7 +16,6 @@
     meld
     vlc
     proton-vpn
-    unityhub
     godot
     yt-dlp
     ffmpeg
@@ -29,5 +28,7 @@
     obsidian
     krita
     kdePackages.kcalc
+    distrobox
+    distrobox-tui
   ];
 }

@@ -24,6 +24,9 @@
        "Z /etc/nixos 0755 audxius users - -"
   ];
 
+  # For distrobox
+  virtualisation.podman.enable = true;
+
   #users.extraGroups.docker.members = [ "audxius" ];
   #virtualisation.docker.rootless = {
   #  enable = true;
@@ -66,7 +69,6 @@
   boot.loader.systemd-boot.configurationLimit = 10;
 
   # enable bluetooth
-  # hardware.bluetooth.enable = true
   hardware.bluetooth = {
   enable = true;
   powerOnBoot = true;
@@ -212,7 +214,6 @@
     vim
     ];
 
-
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
     plasma-browser-integration
     konsole
@@ -243,15 +244,5 @@
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
 
-  
-  # This makes it so the system auto upgrades, the source of the upgrades is the unstable version currently for bleeding edge updates so it's keeping up with arch i think
-  system.autoUpgrade = {
-    enable = true;
-    flake = "/etc/nixos";  # or wherever your flake lives
-    flags = [ "--commit-lock-file" ];  # updates all flake inputs; --update-input is deprecated
-    dates = "daily";
-  };
-
-  #system.autoUpgrade.channel = "https://channels.nixos.org/nixos-unstable";
   system.stateVersion = "25.05";
 }
