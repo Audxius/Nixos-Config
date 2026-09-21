@@ -30,5 +30,10 @@
     kdePackages.kcalc
     distrobox
     distrobox-tui
+    gimp
+    steam-tui
+    steam
+    prismlauncher
+    inkscape
   ];
 }
