@@ -35,5 +35,6 @@
     steam
     prismlauncher
     inkscape
+    modrinth-app
   ];
 }
