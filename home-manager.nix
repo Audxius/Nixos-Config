@@ -21,6 +21,12 @@
   home.homeDirectory = "/home/audxius";
   home.stateVersion = "25.05";
 
+  # For modrinth
+  home.file = {
+    ".jdks/jdk17".source = pkgs.jdk17;
+    ".jdks/jdk21".source = pkgs.jdk21;
+    ".jdks/jdk25".source = pkgs.jdk25;
+  };
   programs.git = {
     enable = true;
     settings = {

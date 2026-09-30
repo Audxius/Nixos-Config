@@ -6,6 +6,8 @@
 
   imports = 
     [
+      # Phone replacement
+      ./communication.nix
       # Include the results of the hardware scan.
       ./hardware-configuration.nix
       # Home manager
@@ -23,20 +25,9 @@
   systemd.tmpfiles.rules = [
        "Z /etc/nixos 0755 audxius users - -"
   ];
-
-  # For distrobox
-  virtualisation.podman.enable = true;
-
-  #users.extraGroups.docker.members = [ "audxius" ];
-  #virtualisation.docker.rootless = {
-  #  enable = true;
-  #  setSocketVariable = true;
-  #};
-
-  #virtualisation.docker.daemon.settings = {
-  #data-root = "/home/audxius/Documents/docker";
-  #};
-  #virtualisation.docker.enable = true;
+  
+  # Enables steam
+  programs.steam.enable = true;
 
   # System-level git (/etc/gitconfig): lets Nix/git trust the root-owned
   # repo and gives root an identity so autoUpgrade can commit the lock file.
@@ -201,10 +192,11 @@
   # services.xserver.libinput.enable = true;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
+  programs.ydotool.enable = true;
   users.users."audxius" = {
     isNormalUser = true;
     description = "audxius";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "ydotool" ];
   };
 
   # Allow unfree packages

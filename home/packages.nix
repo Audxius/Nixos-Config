@@ -6,35 +6,31 @@
   home.packages = with pkgs; [
     #nh is needed for snow search to search the packages properly
     nh
-    zed-editor
-    zellij
+    fd
     ripgrep
     neovim
+    meld
+    zed-editor
+    zellij
     onlyoffice-desktopeditors
     telegram-desktop
     kdePackages.filelight
-    meld
+    kdePackages.kcalc
     vlc
-    proton-vpn
     godot
     yt-dlp
     ffmpeg
     lutris
-    fd
     brave-origin
     ente-auth
     trayscale
-    signal-desktop
     obsidian
     krita
-    kdePackages.kcalc
-    distrobox
-    distrobox-tui
     gimp
-    steam-tui
     steam
-    prismlauncher
+    samrewritten
     inkscape
     modrinth-app
+    dusklight
   ];
 }
