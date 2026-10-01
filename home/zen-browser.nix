@@ -17,6 +17,7 @@
         "signon.generation.enabled" = false; # stop suggesting generated passwords
 	"zen.theme.hide-unified-extensions-button" = false; # stops warning 
       };
+
       extensions.packages = with inputs.firefox-addons.packages.${pkgs.stdenv.hostPlatform.system}; [
         #ublock-origin
         sponsorblock
@@ -24,8 +25,24 @@
         return-youtube-dislikes
         privacy-badger
         adnauseam
-	remove-youtube-s-suggestions # RYS — hides suggestions, feed, comments, shorts
+        remove-youtube-s-suggestions # RYS — hides suggestions, feed, comments, shorts
       ];
+
+      # Which extension buttons sit where in the toolbar.
+      # nav-bar = the visible toolbar; unified-extensions-area = behind the puzzle-piece menu.
+      # Order within each list is left-to-right. Move an id between lists to re-pin.
+      extensionButtons = {
+        "nav-bar" = [
+          "{446900e4-71c2-419f-a6a7-df9c091e268b}" # bitwarden
+        ];
+        "unified-extensions-area" = [
+          "sponsorBlocker@ajay.app"     # sponsorblock
+          "jid1-MnnxcxisBPnSXQ@jetpack" # privacy badger
+          "adnauseam@rednoise.org"      # adnauseam
+          "{762f9885-5a13-4abd-9c77-433dcd38b8fd}" # return youtube dislike
+          "{21f1ba12-47e1-4a9b-ad4e-3a0260bbeb26}" # RYS (remove youtube suggestions)
+        ];
+      };
 
       search = {
         default = "ddg";

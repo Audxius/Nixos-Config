@@ -40,19 +40,32 @@
       flake = false;
     };
 
+    # Dots for caelestia shell.
+    # Stays declared + locked even when the caelestia toggle is off: inputs are
+    # fetched lazily, so if nothing references it, it is never downloaded/built.
+    caelestia-shell = {
+      url = "github:caelestia-dots/shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, ... }@inputs: {
+  outputs = { self, nixpkgs, ... }@inputs:
+  let
+    # Feature toggles live in ./features.nix (flip with `snow toggle`).
+    features = import ./features.nix;
+
+    inherit (nixpkgs.lib) optional;
+  in {
     packages.x86_64-linux.hello = nixpkgs.legacyPackages.x86_64-linux.hello;
     packages.x86_64-linux.default = self.packages.x86_64-linux.hello;
-    
+
     nixosConfigurations.wither = nixpkgs.lib.nixosSystem {
-      specialArgs = { inherit inputs; }; 
+      specialArgs = { inherit inputs features; };
       modules = [
-        # Import the previous configuration.nix we used,
-        # so the old configuration file still takes effect
         ./configuration.nix
-      ];
+      ]
+      ++ optional features.caelestia     ./caelestia
+      ++ optional features.communication ./communication;
     };
   };
 }

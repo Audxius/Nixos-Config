@@ -15,6 +15,7 @@
     ./home/zen-browser.nix
     ./home/zsh.nix
     ./home/zellij.nix
+    ./home/gimp.nix
   ];
 
   home.username = "audxius";

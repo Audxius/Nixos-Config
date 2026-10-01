@@ -2,29 +2,61 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{inputs, config, pkgs, ... }:{
+{inputs, config, lib, pkgs, ... }:{
 
   imports = 
     [
-      # Phone replacement
-      ./communication.nix
       # Include the results of the hardware scan.
       ./hardware-configuration.nix
       # Home manager
       inputs.home-manager.nixosModules.home-manager
     ];
 
+  # Optional parts (./caelestia, ./communication) are toggled in
+  # features.nix (`snow toggle`), not imported here.
+
   home-manager = {
        useGlobalPkgs = true;
        useUserPackages = true;
        backupFileExtension = "backup";
+       # Replace an existing *.backup instead of failing activation with
+       # "… would be clobbered" (the recurring gtk/.backup failures).
+       overwriteBackup = true;
        extraSpecialArgs = { inherit inputs; };
        users.audxius = import ./home-manager.nix;   
   };
  
+  # Needed for the unityhub overlay
+  nixpkgs.overlays = [ (import ./overlays/unityhub.nix) ];
+  programs.nix-ld.enable = true;
+  programs.nix-ld.libraries = with pkgs; [
+    # runtime libs the forked Unity worker needs on the host side
+    stdenv.cc.cc.lib
+    zlib
+    glib
+    libGL
+    libx11
+    libxcursor
+    libxrandr
+    libxi
+    icu
+    openssl
+    expat
+    nspr
+    nss
+  ];
+
+
+  # Makes it so the /etc/nixos folder doesn't require sudo 
   systemd.tmpfiles.rules = [
        "Z /etc/nixos 0755 audxius users - -"
   ];
+  # tmpfiles only runs at boot — re-apply that rule on every rebuild too, so a
+  # stray `sudo git` (root-owned files in .git) is fixed by the next switch.
+  system.activationScripts.etcNixosOwner = {
+    deps = [ "etc" ];   # after /etc/tmpfiles.d is updated
+    text = "${pkgs.systemd}/bin/systemd-tmpfiles --create --prefix=/etc/nixos";
+  };
   
   # Enables steam
   programs.steam.enable = true;
@@ -133,6 +165,23 @@
   services.displayManager.ly = {
   enable = true;
   settings = {
+    save = true;   # remembers the last user, and the last session per user
+
+    # --- session list ---
+    # Only Plasma (Wayland) + Hyprland (when caelestia/communication enables it).
+    # Hides "Hyprland (uwsm-managed)", every X11 session (Plasma X11 etc),
+    # and ly's built-in xinitrc entry. The "shell" entry stays.
+    waylandsessions = let
+      dir = "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
+    in "${pkgs.linkFarm "ly-wayland-sessions" (
+      [ { name = "plasma.desktop"; path = "${dir}/plasma.desktop"; } ]
+      ++ lib.optional config.programs.hyprland.enable
+        { name = "hyprland.desktop"; path = "${dir}/hyprland.desktop"; }
+    )}";
+    xsessions = "null";
+    shell = true;       # keep ly's "shell" entry (first in the list)
+    xinitrc = "null";   # no "xinitrc" entry
+
     # --- render mode ---
     full_color = false;              # 8-color mode — TTY consoles ignore 24-bit color
 
