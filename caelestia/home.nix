@@ -94,13 +94,22 @@
     # installed, and it leaks into Plasma's GTK apps too. GTK stays Breeze-Dark.
     cli.settings.theme.enableGtk = false;
 
+    # Re-eval the Hyprland config after each wallpaper change so the border
+    # colours sourced from ~/.config/hypr/scheme/current.lua refresh live.
+    # This is a CLI setting (cli.json), not a shell one — it used to sit in
+    # shell.json, where it was an unknown option and never ran.
+    cli.settings.wallpaper.postHook = "hyprctl reload";
+
     settings = {
       # ---- Units -----------------------------------------------------------
+      # (The old useFahrenheit / useFahrenheitPerformance / useTwelveHourClock
+      # booleans were replaced by these enums — the old names were 3 of the
+      # "Config loaded with N issues". Values are case-insensitive.)
       services = {
-        useFahrenheit            = false; # weather temp:   false = °C
-        useFahrenheitPerformance = false; # CPU/GPU temps:  false = °C
-        useTwelveHourClock       = true;  # clock:          true = 12-hour
-        weatherLocation          = "Kaunas";
+        weatherUnits    = "Celsius";    # Auto | Celsius | Fahrenheit | Kelvin
+        sensorUnits     = "Celsius";    # CPU/GPU temps
+        clockFormat     = "TwelveHour"; # Auto | TwelveHour | TwentyFourHour
+        weatherLocation = "Kaunas";
       };
 
       # ---- Default apps ----------------------------------------------------
@@ -145,34 +154,28 @@
         # protonvpn-cli or NetworkManager, replace connectCmd/disconnectCmd with
         # explicit commands (examples in the chat).
         #
-        #vpn = {
-        #  enabled = true;
-        #  selectedProvider = "proton";
-        #  provider = [
-        #    {
-        #      id          = "proton";
-        #      name        = "wireguard";          # use the built-in wg-quick adapter
-        #      displayName = "ProtonVPN";
-        #      interface   = "CHANGE_ME";          # e.g. "proton" for /etc/wireguard/proton.conf
-        #      enabled     = true;
-        #    }
-        #  ];
-        #};
-
-        # ---- Quick toggles -------------------------------------------------
-        # Positional { id, enabled } list; vpn is off by default, so restate the
-        # whole list with it flipped on. The rest keep their defaults (all on).
-        quickToggles = [
-          { id = "wifi";      enabled = true;  }
-          { id = "bluetooth"; enabled = true;  }
-          { id = "mic";       enabled = true;  }
-          { id = "settings";  enabled = true;  }
-          { id = "gameMode";  enabled = true;  }
-          { id = "dnd";       enabled = true;  }
-          { id = "vpn";       enabled = false;  }
-        ];
-      };
-
+  vpn = {
+    enabled = false; # true = auto-connect when the shell starts
+    selectedProvider = "wg0";
+    provider = [{
+      id = "wg0";
+      name = "wireguard";
+      displayName = "WireGuard";
+      interface = "wg0";
+      connectCmd = [ "systemctl" "start" "wg-quick-wg0.service" ];
+      disconnectCmd = [ "systemctl" "stop" "wg-quick-wg0.service" ];
+    }];
+  };
+  # This replaces the whole list, so include every toggle you want
+  quickToggles = [
+    { id = "wifi";      enabled = true; }
+    { id = "bluetooth"; enabled = true; }
+    { id = "mic";       enabled = true; }
+    { id = "settings";  enabled = true; }
+    { id = "gameMode";  enabled = true; }
+    { id = "dnd";       enabled = true; }
+    { id = "vpn";       enabled = true; }
+  ];
       # ---- Bar -------------------------------------------------------------
       # statusIcons is a positional list of { id, enabled }; to change any one you
       # restate the whole list. Here: lockStatus off, kbLayout on. The rest keep
@@ -187,13 +190,6 @@
           { id = "bluetooth";  enabled = true;  }
           { id = "battery";    enabled = true;  }
         ];
-      };
-
-      # ---- Wallpapers ------------------------------------------------------
-      wallpaper = {
-        # Re-eval the Hyprland config after each wallpaper change so the border
-        # colours sourced from ~/.config/hypr/scheme/current.lua refresh live.
-        postHook = "hyprctl reload";
       };
 
       # ---- Assets ----------------------------------------------------------

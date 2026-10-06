@@ -8,6 +8,7 @@
     [
       # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      ./wireguard.nix
       # Home manager
       inputs.home-manager.nixosModules.home-manager
     ];

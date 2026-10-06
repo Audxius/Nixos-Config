@@ -8,22 +8,44 @@ let
   # ---------------------------------------------------------------------------
   # Messenger
   # messenger.com is gone (redirects to facebook.com/messages since Apr 2026),
-  # so this is facebook.com/messages in a Chromium app window plus a tiny
-  # extension that hides the Facebook top bar and bounces any non-Messenger
-  # page (feed, reels, marketplace…) back to /messages. Login/2FA pages allowed.
+  # so this is facebook.com/messages in a Chromium app window, locked down in
+  # two layers:
+  #  1. Chromium policy (chromiumPolicy below): every real page load of any
+  #     facebook.com page outside these paths is blocked by the browser itself,
+  #     in any window/tab — doesn't depend on the extension at all.
+  #  2. A tiny extension: Facebook switches pages *inside* the app without a
+  #     real page load (which policies can't see), so this bounces those back
+  #     to /messages and hides the Facebook top bar.
+  # Both use this one list, so they can't drift apart.
   # ---------------------------------------------------------------------------
+  messengerPaths = [
+    "messages"              # chats (incl. /messages/t/…, /messages/e2ee/…)
+    "messenger_media"       # photo/video viewer + downloads
+    "login"                 # login + /login.php
+    "checkpoint"            # security checks
+    "two_step_verification" # 2FA
+    "two_factor"
+    "recover"               # password recovery
+    "auth_platform"
+    "groupcall"             # voice/video calls open in their own window
+    "videocall"
+    "calls"
+  ];
+
   messengerExt = pkgs.linkFarm "messenger-only-ext" [
     {
       name = "manifest.json";
       path = pkgs.writeText "manifest.json" (builtins.toJSON {
         manifest_version = 3;
         name = "Messenger only";
-        version = "1.0";
+        version = "1.1";
         content_scripts = [{
-          matches = [ "https://www.facebook.com/*" ];
+          # every Facebook host (www., web., m., …) — www-only let other hosts through
+          matches = [ "*://*.facebook.com/*" ];
           css = [ "style.css" ];
           js = [ "lock.js" ];
           run_at = "document_start";
+          all_frames = false;
         }];
       });
     }
@@ -37,15 +59,32 @@ let
     {
       name = "lock.js";
       path = pkgs.writeText "lock.js" ''
-        const allowed = /^\/(messages|login|checkpoint|two_step_verification|recover|auth_platform)/;
+        const allowed = /^\/(${lib.concatStringsSep "|" messengerPaths})/;
         const check = () => {
           if (!allowed.test(location.pathname)) location.replace("/messages/");
         };
         check();
-        setInterval(check, 500);
+        // in-app navigations don't reload the page: re-check on every
+        // history change and on a short timer as a fallback
+        addEventListener("popstate", check);
+        setInterval(check, 250);
       '';
     }
   ];
+
+  # Chromium-only managed policy (/etc/chromium/policies). NOT via
+  # programs.chromium: that module writes the same policies for Brave and
+  # Google Chrome too, which would lock audxius's Brave out of Facebook.
+  # Only communication uses Chromium on this machine.
+  chromiumPolicy = {
+    # Layer 1 of the lock: block all of facebook.com (every subdomain) …
+    URLBlocklist = [ "facebook.com" ];
+    # … except the Messenger/login paths (most specific filter wins).
+    URLAllowlist = map (path: "facebook.com/${path}") messengerPaths;
+    # Notifications: pre-grant the permission so Facebook can actually send
+    # them (an app window never shows the "Allow notifications?" prompt).
+    NotificationsAllowedForUrls = [ "https://[*.]facebook.com" ];
+  };
 
   # Each instance gets its own profile dir → own cookies → own account.
   # Chromium itself is NOT put on the user's PATH — only these wrappers are.
@@ -55,11 +94,15 @@ let
       --app=https://www.facebook.com/messages/ \
       --force-dark-mode \
       --load-extension=${messengerExt} \
-      --disable-features=DisableLoadExtensionCommandLineSwitch \
       --no-first-run \
       --ozone-platform-hint=auto \
+      --disable-background-timer-throttling \
+      --disable-renderer-backgrounding \
+      --disable-backgrounding-occluded-windows \
       "$@"
   '';
+  # (The three --disable-*backgrounding flags keep a window on another
+  # workspace fully awake, so new messages still raise notifications.)
 
   messenger1 = mkMessenger "messenger-1";
   messenger2 = mkMessenger "messenger-2";
@@ -89,6 +132,15 @@ let
   brightnessctl = lib.getExe pkgs.brightnessctl;
   # On-screen popup for volume / mute changes (it also does the change itself)
   swayosd-client = lib.getExe' pkgs.swayosd "swayosd-client";
+
+  # Brightness: brightnessctl does the change (through logind, no extra
+  # groups), then swayosd just shows the new level as a popup.
+  brightnessOsd = pkgs.writeShellScript "brightness-osd" ''
+    ${brightnessctl} -e4 -n2 set "$1" >/dev/null
+    # brightnessctl -m → device,class,current,percent,max
+    frac=$(${brightnessctl} -m | ${pkgs.gawk}/bin/awk -F, '{ printf "%.2f", $3 / $5 }')
+    exec ${swayosd-client} --custom-icon display-brightness-symbolic --custom-progress "$frac"
+  '';
 
   # ---------------------------------------------------------------------------
   # ly: this user always gets Hyprland. ly runs `<setup_cmd> <session Exec>`
@@ -138,26 +190,47 @@ let
 
   homeWatcher = pkgs.writeShellScript "home-watcher" ''
     sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+    onHome="$XDG_RUNTIME_DIR/communication-on-home"   # exists = you're on Home
 
     # Wait (max ~10s) for swaync to be up, then land on Home
     for _ in $(seq 20); do
       ${swaync-client} -c >/dev/null 2>&1 && break
       sleep 0.5
     done
+
+    # Keep the panel open 24/7 on Home: whenever it gets closed while you're
+    # there (click outside it, the bar button, …), open it straight back up.
+    # Restarts the subscription if swaync ever restarts.
+    (
+      while true; do
+        ${swaync-client} -s | while read -r state; do
+          case "$state" in
+            *'"visible": false'*) [ -e "$onHome" ] && ${swaync-client} -op -sw ;;
+          esac
+        done
+        sleep 1
+      done
+    ) &
+
     (sleep 0.5; hyprctl dispatch workspace ${homeWorkspace} >/dev/null) &
 
+    # Entering Home opens the panel, leaving it closes it.
     ${lib.getExe pkgs.socat} -U - UNIX-CONNECT:"$sock" | while read -r line; do
       case "$line" in
-        "workspacev2>>${homeWorkspace},"*) ${swaync-client} -op -sw ;;
-        "workspacev2>>"*)                  ${swaync-client} -cp -sw ;;
+        "workspacev2>>${homeWorkspace},"*) touch "$onHome"; ${swaync-client} -op -sw ;;
+        "workspacev2>>"*)                  rm -f "$onHome"; ${swaync-client} -cp -sw ;;
       esac
     done
   '';
 in
 {
-  # The session runs on Hyprland: Hyprland itself, default session, portal +
-  # dconf + Qt dark mode. (./caelestia imports the same file — applied once.)
+  # The session runs on Hyprland: Hyprland itself, default session, gtk
+  # portal + dconf. (./caelestia imports the same file — applied once.)
   imports = [ ../shared/hyprland.nix ];
+
+  # Messenger lock + notification permission (see chromiumPolicy above).
+  environment.etc."chromium/policies/managed/communication-messenger.json".text =
+    builtins.toJSON chromiumPolicy;
 
   # Qt theme plugins for this user's dark Qt apps (Telegram, WhatsApp/zapzap).
   # Installed system-wide exactly like NixOS's `qt` module did, but INERT:
@@ -221,12 +294,19 @@ in
       timeout = 8;
       timeout-low = 4;
       timeout-critical = 0;
-      # Keep the panel open on Home even after clearing everything
+      # Keep the panel open on Home even after clearing everything,
+      # clicking a notification action, or pressing Esc
       hide-on-clear = false;
+      hide-on-action = false;
+      keyboard-shortcuts = false;
+      # Bottom layer: under the bar, so bar clicks still reach the bar while
+      # the panel is open (Home has no windows, so the panel stays visible).
+      control-center-layer = "bottom";
       widgets = [ "title" "dnd" "notifications" ];
     };
 
-    # Top bar: Home, app tabs, clock, notifications, logout + power buttons.
+    # Top bar: Home, app tabs, clock + date, notifications. No logout/power
+    # buttons and no logout key — leaving this session means rebooting.
     # No tray — every app already has its own tab.
     programs.waybar = {
       enable = true;
@@ -237,7 +317,7 @@ in
         height = 30;
         modules-left = [ "custom/home" "hyprland/workspaces" ];
         modules-center = [ "clock" ];
-        modules-right = [ "custom/notifications" "custom/logout" "custom/power" ];
+        modules-right = [ "custom/notifications" ];
 
         "custom/home" = {
           format = "Home";
@@ -261,7 +341,7 @@ in
         };
 
         clock = {
-          format = "{:%H:%M}";
+          format = "{:%a %d %b   %H:%M}";
           tooltip-format = "{:%A, %d %B %Y}";
         };
 
@@ -280,17 +360,7 @@ in
           escape = true;
         };
 
-        "custom/logout" = {
-          format = "Log out";
-          tooltip = false;
-          on-click = "hyprctl dispatch exit";
-        };
 
-        "custom/power" = {
-          format = "Power off";
-          tooltip = false;
-          on-click = "systemctl poweroff";
-        };
       };
       style = ''
         * {
@@ -315,11 +385,13 @@ in
           color: #1e1e2e;
           background: #89b4fa;
         }
-        #clock, #custom-notifications, #custom-logout, #custom-power {
+        #clock, #custom-notifications {
           padding: 0 10px;
         }
-        #custom-logout { background: #45475a; }
-        #custom-power { background: #f38ba8; color: #1e1e2e; }
+        #clock {
+          font-size: 15px;
+          font-weight: bold;
+        }
       '';
     };
 
@@ -334,6 +406,11 @@ in
         # Copy your monitor + NVIDIA env lines from your own Hyprland config here,
         # they are per-user and won't carry over automatically.
         monitor = [ ",preferred,auto,1" ];
+
+        # Ctrl+Alt+F1…F12 would switch to a text console where you could log
+        # in as audxius. srvrkeys:none stops the keyboard layout producing
+        # those console-switch keys, so Hyprland never sees them.
+        input.kb_options = "srvrkeys:none";
 
         # Dark Qt apps — set for THIS session only, inherited by everything
         # started from exec-once. Never system-wide: that broke Plasma.
@@ -391,8 +468,15 @@ in
           force_default_wallpaper = 0;
         };
 
-        # Deliberately no terminal, no launcher, no killactive
+        # Deliberately no terminal, no launcher, no killactive — and no way
+        # out of the session: no logout bind, no logout button, and no
+        # Ctrl+Alt+F-key console switching (input below). Leaving means
+        # rebooting. That friction is the point.
         "$mod" = "SUPER";
+        # Home button: tap Super on its own (fires on release, and not when
+        # Super was used in a combo like Super+1). Super+0 still works too.
+        bindr = [ "$mod, Super_L, workspace, ${homeWorkspace}" ];
+
         bind = [
           "$mod, 0, workspace, ${homeWorkspace}"
           "$mod, 1, workspace, 1"
@@ -406,17 +490,17 @@ in
           "$mod SHIFT, Tab, workspace, e-1"
           "$mod, N, exec, ${swaync-client} -t -sw"
           "$mod SHIFT, N, exec, ${swaync-client} -d -sw"
-          "$mod SHIFT, E, exit"
         ];
 
         # Volume + brightness keys. l = work on lock screen, e = repeat when held.
-        # Volume goes through swayosd so you get a popup (5% steps, capped at
-        # 100%). Brightness stays on brightnessctl (via logind, no extra groups).
+        # Both show a swayosd popup. Volume: swayosd does the change (5% steps,
+        # capped at 100%). Brightness: brightnessctl does the change (via
+        # logind, no extra groups), brightnessOsd then shows the level.
         bindel = [
           ", XF86AudioRaiseVolume, exec, ${swayosd-client} --output-volume +5 --max-volume 100"
           ", XF86AudioLowerVolume, exec, ${swayosd-client} --output-volume -5 --max-volume 100"
-          ", XF86MonBrightnessUp, exec, ${brightnessctl} -e4 -n2 set 5%+"
-          ", XF86MonBrightnessDown, exec, ${brightnessctl} -e4 -n2 set 5%-"
+          ", XF86MonBrightnessUp, exec, ${brightnessOsd} 5%+"
+          ", XF86MonBrightnessDown, exec, ${brightnessOsd} 5%-"
         ];
         bindl = [
           ", XF86AudioMute, exec, ${swayosd-client} --output-volume mute-toggle"

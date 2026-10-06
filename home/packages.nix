@@ -24,15 +24,14 @@
     brave-origin
     ente-auth
     trayscale
-    signal-desktop
     obsidian
     krita
     dotnet-sdk_10
     aseprite
     steam
-    samrewritten
     inkscape
     modrinth-app
-    obs-studio
+    ppsspp
+    retroarch-full
   ];
 }

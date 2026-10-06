@@ -393,3 +393,12 @@ hl.window_rule({
     move  = "20 monitor_h-120",
     float = true,
 })
+
+hl.window_rule({
+    -- Meld (git mergetool) opens fullscreen instead of tiling.
+    -- Swap `fullscreen` for `maximize = true` to keep the bar visible.
+    name       = "meld-fullscreen",
+    match      = { class = "^(org\\.gnome\\.Meld|meld)$" },
+
+    fullscreen = true,
+})
