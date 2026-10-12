@@ -1,5 +1,5 @@
 {
-  description = "A very basic flake";
+  description = "All my bs";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
@@ -35,14 +35,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # To install photoshop like visual and shortcuts to gimp
     photogimp = {
       url = "github:Diolinux/PhotoGIMP";
       flake = false;
     };
 
     # Dots for caelestia shell.
-    # Stays declared + locked even when the caelestia toggle is off: inputs are
-    # fetched lazily, so if nothing references it, it is never downloaded/built.
     caelestia-shell = {
       url = "github:caelestia-dots/shell";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -65,7 +64,9 @@
         ./configuration.nix
       ]
       ++ optional features.caelestia     ./caelestia
-      ++ optional features.communication ./communication;
+      ++ optional features.communication ./communication
+      ++ optional features.niri          ./niri
+      ++ optional features.noctalia ./noctalia;
     };
   };
 }

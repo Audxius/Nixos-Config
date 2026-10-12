@@ -1,0 +1,6 @@
+// Written by niri-auto-width: focused workspace is empty.
+window-rule {
+    match app-id="^kitty$"
+    match app-id=r#"^org\.kde\.dolphin$"#
+    open-maximized-to-edges true
+}

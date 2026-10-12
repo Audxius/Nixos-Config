@@ -29,14 +29,14 @@ hl.monitor({
 local terminal    = "kitty"
 local fileManager = "dolphin"
 local menu        = "hyprlauncher"
-
+local browser     = "zen-beta"
 
 --------------------------
 ---- CAELESTIA COLOURS ---
 --------------------------
 
 -- caelestia rewrites ~/.config/hypr/scheme/current.lua on every scheme change
--- (a table of colourName -> hex). dofile, NOT require, so it is re-read on
+-- (a table of colourName -> hex). d/ofile, NOT require, so it is re-read on
 -- `hyprctl reload` instead of being cached; pcall so the config still loads on a
 -- fresh system before the file exists.
 local scheme = {}
@@ -58,17 +58,7 @@ end
 ---- AUTOSTART ----
 -------------------
 
--- NOTE: caelestia is NO LONGER started from here.
--- It now autostarts as a systemd user service (programs.caelestia.systemd.enable
--- in caelestia/home.nix), which fires once hyprland-session.target reaches
--- graphical-session.target. That target is started for us because
--- wayland.windowManager.hyprland.systemd.enable = true injects its own
--- hl.on("hyprland.start", ...) that runs `systemctl --user start hyprland-session.target`.
---
--- Put any NON-systemd autostart apps you want here, e.g.:
--- hl.on("hyprland.start", function ()
---     hl.exec_cmd("nm-applet")
--- end)
+-- Caelestia is started by its declarative systemd user service.
 
 
 -------------------------------
@@ -297,6 +287,7 @@ local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 -- WHY WOULD I WANT THIS hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
@@ -401,4 +392,30 @@ hl.window_rule({
     match      = { class = "^(org\\.gnome\\.Meld|meld)$" },
 
     fullscreen = true,
+})
+
+hl.window_rule({
+    -- Godot run dialogs/windows float, while the editor remains tiled.
+    name  = "godot-run-floating",
+    match = {
+        class = "^(Godot|godot)$",
+        title = "^(?!.*Godot Engine).*$",
+    },
+
+    float  = true,
+    center = true,
+})
+
+-- Bitwarden popup actually pops up instead of tiling 
+hl.on("window.title", function(w)
+    if w ~= nil and w.title ~= nil and w.title:find("Bitwarden", 1, true) then
+        hl.dispatch(hl.dsp.window.float({ action = "set" }))
+    end
+end)
+
+-- Size it once it's floating (dynamic effects re-evaluate, so this does apply)
+hl.window_rule({
+    match    = { title = ".*Bitwarden.*", float = true },
+    min_size = { 420, 640 },
+    max_size = { 420, 640 },
 })

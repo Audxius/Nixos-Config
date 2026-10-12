@@ -47,6 +47,16 @@
     nss
   ];
 
+  hardware.xpadneo.enable = true;
+  services.udev.packages = [
+  (pkgs.writeTextFile {
+    name = "xbox-bt-evdev-uaccess";
+    destination = "/lib/udev/rules.d/70-xbox-bt-evdev-uaccess.rules";
+    text = ''
+      SUBSYSTEM=="input", KERNEL=="event*", ATTRS{id/bustype}=="0005", ATTRS{id/vendor}=="045e", TAG+="uaccess"
+    '';
+  })
+];
 
   # Makes it so the /etc/nixos folder doesn't require sudo 
   systemd.tmpfiles.rules = [
@@ -163,13 +173,16 @@
     extraSetFlags = [ "--operator=audxius" ];
   };
 
+  # Runs mullvad-daemon; the CLI (and Noctalia's mullvad plugin) talk to it.
+  services.mullvad-vpn.enable = true;
+
   services.displayManager.ly = {
   enable = true;
   settings = {
     save = true;   # remembers the last user, and the last session per user
 
     # --- session list ---
-    # Only Plasma (Wayland) + Hyprland (when caelestia/communication enables it).
+    # Only Plasma (Wayland) plus enabled compositor sessions.
     # Hides "Hyprland (uwsm-managed)", every X11 session (Plasma X11 etc),
     # and ly's built-in xinitrc entry. The "shell" entry stays.
     waylandsessions = let
@@ -178,6 +191,8 @@
       [ { name = "plasma.desktop"; path = "${dir}/plasma.desktop"; } ]
       ++ lib.optional config.programs.hyprland.enable
         { name = "hyprland.desktop"; path = "${dir}/hyprland.desktop"; }
+      ++ lib.optional config.programs.niri.enable
+        { name = "niri.desktop"; path = "${dir}/niri.desktop"; }
     )}";
     xsessions = "null";
     shell = true;       # keep ly's "shell" entry (first in the list)
@@ -265,6 +280,7 @@
     okular
     discover
     qrca
+    kmail
   ];
 
   # Some programs need SUID wrappers, can be configured further or are

@@ -8,4 +8,6 @@
 {
   caelestia = true;      # ./caelestia     — Hyprland + caelestia shell for audxius
   communication = true;  # ./communication — "phone mode" messaging-only user
+  noctalia = true;
+  niri = true;
 }

@@ -76,15 +76,10 @@
     # (`caelestia shell drawers toggle launcher`).
     cli.enable = true;
 
-    # Let the systemd user service own the launch. Don't add
-    # `hl.exec_cmd("caelestia-shell")` back to hyprland.lua, or you'll get two
-    # instances.
+    # Keep startup declarative. Bound to hyprland-session.target (started by the
+    # Hyprland HM module above), not graphical-session.target, so it only runs in
+    # Hyprland and not in Plasma or niri.
     systemd.enable = true;
-
-    # Start ONLY in Hyprland. The module's default is graphical-session.target,
-    # which Plasma reaches too — so caelestia-shell used to launch inside KDE
-    # (second bar, second notification daemon on top of plasmashell).
-    # hyprland-session.target only exists in Hyprland (systemd.enable above).
     systemd.target = "hyprland-session.target";
 
     # Don't let caelestia theme GTK. With this on (its default) every scheme
@@ -133,49 +128,52 @@
         # minHoverThreshold = 300;
       };
 
-      # ---- Toasts ----------------------------------------------------------
-      # Suppress the "Caps lock enabled/disabled" toast. numLockChanged is the
-      # matching toggle for the num-lock toast if you ever want that gone too.
       utilities = {
+        # ---- Toasts --------------------------------------------------------
+        # Suppress the "Caps lock enabled/disabled" toast. numLockChanged is the
+        # matching toggle for the num-lock toast if you ever want that gone too.
         toasts = {
           capsLockChanged = false;
         };
 
         # ---- VPN quick toggle ----------------------------------------------
-        # Two parts: enable the feature, and (further down) flip the `vpn`
-        # quick-toggle on. There's NO built-in ProtonVPN adapter — the built-ins
-        # are wireguard / warp / netbird / tailscale. The `wireguard` adapter
-        # runs `pkexec wg-quick up <interface>`, which fits a Proton-WireGuard
-        # setup IF your Proton connection is a wg-quick interface.
+        # The tunnel itself is defined system-side in ../wireguard.nix
+        # (networking.wg-quick.interfaces.wg0, autostart = false), with a polkit
+        # rule letting audxius start/stop wg-quick-wg0.service without a password.
+        # The default wireguard adapter would run `pkexec wg-quick up wg0`, which
+        # needs /etc/wireguard/wg0.conf — so connect/disconnect are overridden to
+        # drive the systemd unit instead. Status = "wg0" present in `ip link show`.
         #
-        # Set `interface` to your actual Proton WireGuard interface name (the
-        # name of the .conf under /etc/wireguard, minus the extension), and set
-        # `selectedProvider` to this entry's `id`. If instead you connect via
-        # protonvpn-cli or NetworkManager, replace connectCmd/disconnectCmd with
-        # explicit commands (examples in the chat).
-        #
-  vpn = {
-    enabled = false; # true = auto-connect when the shell starts
-    selectedProvider = "wg0";
-    provider = [{
-      id = "wg0";
-      name = "wireguard";
-      displayName = "WireGuard";
-      interface = "wg0";
-      connectCmd = [ "systemctl" "start" "wg-quick-wg0.service" ];
-      disconnectCmd = [ "systemctl" "stop" "wg-quick-wg0.service" ];
-    }];
-  };
-  # This replaces the whole list, so include every toggle you want
-  quickToggles = [
-    { id = "wifi";      enabled = true; }
-    { id = "bluetooth"; enabled = true; }
-    { id = "mic";       enabled = true; }
-    { id = "settings";  enabled = true; }
-    { id = "gameMode";  enabled = true; }
-    { id = "dnd";       enabled = true; }
-    { id = "vpn";       enabled = true; }
-  ];
+        # `id` + `selectedProvider` are set explicitly because shell.json is a
+        # read-only store symlink: otherwise the shell tries to generate and
+        # write back an id itself.
+        vpn = {
+          enabled = false; # true = auto-connect when the shell starts
+          selectedProvider = "wg0";
+          provider = [{
+            id = "wg0";
+            name = "wireguard";
+            displayName = "WireGuard";
+            interface = "wg0";
+            connectCmd = [ "systemctl" "start" "wg-quick-wg0.service" ];
+            disconnectCmd = [ "systemctl" "stop" "wg-quick-wg0.service" ];
+          }];
+
+        };
+
+        # Positional list — this replaces the whole default, so every toggle you
+        # want has to be listed. Only change from defaults: vpn on.
+        quickToggles = [
+          { id = "wifi";      enabled = true; }
+          { id = "bluetooth"; enabled = true; }
+          { id = "mic";       enabled = true; }
+          { id = "settings";  enabled = true; }
+          { id = "gameMode";  enabled = true; }
+          { id = "dnd";       enabled = true; }
+          { id = "vpn";       enabled = true; }
+        ];
+      };
+
       # ---- Bar -------------------------------------------------------------
       # statusIcons is a positional list of { id, enabled }; to change any one you
       # restate the whole list. Here: lockStatus off, kbLayout on. The rest keep
@@ -204,6 +202,12 @@
       };
     };
   };
+
+  # The user systemd manager can retain stale Hyprland-specific variables after
+  # switching sessions, so use the desktop session identity rather than a
+  # Hyprland socket variable as the guard.
+  systemd.user.services.caelestia.Unit.ConditionEnvironment =
+    "XDG_CURRENT_DESKTOP=Hyprland";
 
   #############################################################################
   ## Default to the dynamic (wallpaper-derived) scheme on a fresh install     ##

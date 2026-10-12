@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ inputs, pkgs, ... }:
 
 {
   # Note: git, fastfetch, and kitty are NOT here — they're already installed
@@ -17,7 +17,6 @@
     kdePackages.filelight
     kdePackages.kcalc
     vlc
-    godot
     yt-dlp
     ffmpeg
     lutris
@@ -31,7 +30,9 @@
     steam
     inkscape
     modrinth-app
-    ppsspp
     retroarch-full
+    blender
+    vscode
+    wl-mirror
   ];
 }

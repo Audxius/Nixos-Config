@@ -143,9 +143,8 @@ HELPEOF
             shift
             local feat="$1" want="$2"
             if [ -z "$feat" ]; then
-              echo "usage: snow toggle <feature> [on|off]"
               snow features
-              return 1
+              return 0
             fi
             case "$feat" in
               *[!A-Za-z0-9_-]*)
