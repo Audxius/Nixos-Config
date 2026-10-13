@@ -4,7 +4,7 @@
 # when `caelestia = true` in features.nix. `inputs` comes in through
 # home-manager.extraSpecialArgs (already set in configuration.nix).
 #
-# The system-level `programs.hyprland.enable` lives in ../shared/hyprland.nix. Here the
+# The system-level `programs.hyprland.enable` lives in ../hyprland/default.nix. Here the
 # Hyprland *package is null* so home-manager defers to that system package (no
 # double install / no version skew) while still owning the config, the systemd
 # session target, and autostart wiring.

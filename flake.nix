@@ -63,7 +63,9 @@
       modules = [
         ./configuration.nix
       ]
-      ++ optional features.caelestia     ./caelestia
+      ++ optional features.hyprland      ./hyprland
+      # caelestia is a Hyprland shell — skipped while hyprland is off.
+      ++ optional (features.hyprland && features.caelestia) ./caelestia
       ++ optional features.communication ./communication
       ++ optional features.niri          ./niri
       ++ optional features.noctalia ./noctalia;

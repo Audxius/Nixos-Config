@@ -1,8 +1,12 @@
 # communication/default.nix — "phone mode" user for wither.
 #
 # Toggled from features.nix (`snow toggle communication`). When it's off this folder
-# is never imported: no user, no packages, no Hyprland session for it.
-{ config, lib, pkgs, ... }:
+# is never imported: no user, no packages, no session for it.
+#
+# The session runs on Hyprland when the `hyprland` feature is on, otherwise on
+# niri — same apps, tabs, Home screen and keys on both (./hyprland.nix,
+# ./niri.nix). At least one of the two has to be on.
+{ config, lib, pkgs, features, ... }:
 
 let
   # ---------------------------------------------------------------------------
@@ -109,7 +113,8 @@ let
 
   # Signal and Ente start at the same moment as the wallet and lose the race,
   # so their wrappers wait (max ~15s) for the Secret Service to appear on D-Bus.
-  # `exec` keeps the same PID, so Hyprland's per-launch workspace rule still applies.
+  # `exec` keeps the same PID, so the window can still be traced back to this
+  # launch (Hyprland's per-launch workspace rule, niri's window placer).
   waitForWallet = ''
     for _ in $(seq 30); do
       ${pkgs.systemd}/bin/busctl --user status org.freedesktop.secrets >/dev/null 2>&1 && break
@@ -117,7 +122,7 @@ let
     done
   '';
 
-  # Signal must be told to use KWallet — under Hyprland Electron can't detect KDE.
+  # Signal must be told to use KWallet — under Hyprland/niri Electron can't detect KDE.
   signal = pkgs.writeShellScriptBin "signal" ''
     ${waitForWallet}
     exec ${lib.getExe pkgs.signal-desktop} --password-store=kwallet6 "$@"
@@ -143,56 +148,54 @@ let
   '';
 
   # ---------------------------------------------------------------------------
-  # ly: this user always gets Hyprland. ly runs `<setup_cmd> <session Exec>`
-  # as the logged-in user; for communication we throw away whatever session
-  # was picked and start Hyprland instead (env fixed up too, since ly already
-  # exported the picked session's XDG_* values). Everyone else: unchanged.
+  # Which compositor this user's session runs on: Hyprland when that feature
+  # is on, niri otherwise. Both give the same phone: same apps, same tabs, same
+  # Home screen, same keys. Compositor-specific parts live in ./hyprland.nix
+  # and ./niri.nix.
   # ---------------------------------------------------------------------------
-  dm = config.services.displayManager;
-  lySetup = pkgs.writeShellScript "ly-setup" ''
-    if [ "$(${pkgs.coreutils}/bin/id -un)" = communication ]; then
-      export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland
-      exec ${dm.sessionData.wrapper} $(${pkgs.gnused}/bin/sed -n 's/^Exec=//p' \
-        ${dm.sessionData.desktops}/share/wayland-sessions/hyprland.desktop)
-    fi
-    exec ${dm.sessionData.wrapper} "$@"
-  '';
+  compositor = if features.hyprland or false then "hyprland" else "niri";
 
-  # ly remembers each user's session as a *position* in its list (not a name),
-  # and the label drifts whenever you scroll. Before ly starts, pin
-  # communication's saved position to Hyprland so the greeter shows Hyprland.
-  # Position = order ly reads the sessions dir in (unsorted readdir, same as
-  # `ls -U`), shifted by one when ly's "shell" entry is on (it's listed first).
-  # xinitrc is hidden in configuration.nix, so nothing else comes before.
-  lyShellOffset = if (config.services.displayManager.ly.settings.shell or true) then 1 else 0;
-  lyPinSession = pkgs.writeShellScript "ly-pin-communication" ''
-    export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.gnugrep pkgs.gnused ]}
-    save=/etc/ly/save.txt
-    # No save file yet: let ly create it on first login (it fills in every user)
-    [ -f "$save" ] || exit 0
-    idx=$(ls -U ${config.services.displayManager.ly.settings.waylandsessions} \
-      | grep '\.desktop$' | grep -n -x 'hyprland.desktop' | cut -d: -f1)
-    [ -n "$idx" ] || exit 0
-    idx=$((idx - 1 + ${toString lyShellOffset}))
-    if grep -q '^communication:' "$save"; then
-      sed -i "s/^communication:.*/communication:$idx/" "$save"
-    else
-      echo "communication:$idx" >> "$save"
-    fi
-  '';
+  # One app per tab, in tab order (Super+1 … Super+7). `ws` is its workspace
+  # name under niri (Hyprland just uses the position: 1…7).
+  apps = [
+    { label = "Messenger 1"; ws = "messenger-1"; exe = lib.getExe messenger1; }
+    { label = "Messenger 2"; ws = "messenger-2"; exe = lib.getExe messenger2; }
+    { label = "Telegram";    ws = "telegram";    exe = lib.getExe pkgs.telegram-desktop; }
+    # Discord forks on startup, so it can't be tracked by the process that was
+    # launched — both compositors match its window class/app-id instead.
+    { label = "Discord";     ws = "discord";     exe = "discord"; class = "discord"; }
+    { label = "Signal";      ws = "signal";      exe = lib.getExe signal; }
+    { label = "WhatsApp";    ws = "whatsapp";    exe = lib.getExe pkgs.zapzap; }
+    { label = "Ente";        ws = "ente";        exe = lib.getExe ente; }
+  ];
+
+  # Started at login on both compositors.
+  autostart = [
+    # Hands the ly/PAM login secret to kwalletd6 so the wallet opens silently.
+    # This is what Plasma runs at login; Hyprland/niri don't do it on their own.
+    "${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init"
+
+    # Bar + notification daemon
+    (lib.getExe pkgs.waybar)
+    (lib.getExe' pkgs.swaynotificationcenter "swaync")
+
+    # Volume popup daemon (swayosd-client in the key binds talks to this)
+    (lib.getExe' pkgs.swayosd "swayosd-server")
+
+    # Always on: block idle + sleep for as long as this session runs.
+    # The compositor itself never blanks the screen (no idle daemon here); this
+    # stops logind / anything else from idling or suspending the machine.
+    "${pkgs.systemd}/bin/systemd-inhibit --what=idle:sleep --mode=block --who=communication --why='phone mode, always on' ${pkgs.coreutils}/bin/sleep infinity"
+  ];
 
   # ---------------------------------------------------------------------------
-  # Home screen = workspace 10: no windows, just the notification panel.
-  # This watches Hyprland's event socket: entering Home opens the panel,
-  # leaving it closes the panel. Also drops you on Home right after login.
+  # Home screen: a workspace with no windows, just the notification panel.
+  # Each compositor's home watcher opens the panel on entering Home and closes
+  # it on leaving; this part (shared) keeps it open while you're there.
   # ---------------------------------------------------------------------------
-  homeWorkspace = "10";
-
-  homeWatcher = pkgs.writeShellScript "home-watcher" ''
-    sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
-    onHome="$XDG_RUNTIME_DIR/communication-on-home"   # exists = you're on Home
-
-    # Wait (max ~10s) for swaync to be up, then land on Home
+  onHome = ''"$XDG_RUNTIME_DIR/communication-on-home"''; # exists = you're on Home
+  homePanel = ''
+    # Wait (max ~10s) for swaync to be up
     for _ in $(seq 20); do
       ${swaync-client} -c >/dev/null 2>&1 && break
       sleep 0.5
@@ -205,28 +208,69 @@ let
       while true; do
         ${swaync-client} -s | while read -r state; do
           case "$state" in
-            *'"visible": false'*) [ -e "$onHome" ] && ${swaync-client} -op -sw ;;
+            *'"visible": false'*) [ -e ${onHome} ] && ${swaync-client} -op -sw ;;
           esac
         done
         sleep 1
       done
     ) &
+  '';
+  enterHome = "touch ${onHome}; ${swaync-client} -op -sw";
+  leaveHome = "rm -f ${onHome}; ${swaync-client} -cp -sw";
 
-    (sleep 0.5; hyprctl dispatch workspace ${homeWorkspace} >/dev/null) &
+  # Everything ./hyprland.nix and ./niri.nix need from here.
+  comm = {
+    inherit apps autostart homePanel enterHome leaveHome
+      swaync-client swayosd-client brightnessOsd;
+  };
 
-    # Entering Home opens the panel, leaving it closes it.
-    ${lib.getExe pkgs.socat} -U - UNIX-CONNECT:"$sock" | while read -r line; do
-      case "$line" in
-        "workspacev2>>${homeWorkspace},"*) touch "$onHome"; ${swaync-client} -op -sw ;;
-        "workspacev2>>"*)                  rm -f "$onHome"; ${swaync-client} -cp -sw ;;
-      esac
-    done
+  # ---------------------------------------------------------------------------
+  # ly: this user always gets its compositor. ly runs `<setup_cmd> <session
+  # Exec>` as the logged-in user; for communication we throw away whatever
+  # session was picked and start ours instead (env fixed up too, since ly
+  # already exported the picked session's XDG_* values). Everyone else:
+  # unchanged.
+  # ---------------------------------------------------------------------------
+  dm = config.services.displayManager;
+  desktopName = if compositor == "hyprland" then "Hyprland" else "niri";
+  lySetup = pkgs.writeShellScript "ly-setup" ''
+    if [ "$(${pkgs.coreutils}/bin/id -un)" = communication ]; then
+      export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=${desktopName} XDG_SESSION_DESKTOP=${desktopName}
+      exec ${dm.sessionData.wrapper} $(${pkgs.gnused}/bin/sed -n 's/^Exec=//p' \
+        ${dm.sessionData.desktops}/share/wayland-sessions/${compositor}.desktop)
+    fi
+    exec ${dm.sessionData.wrapper} "$@"
+  '';
+
+  # ly remembers each user's session as a *position* in its list (not a name),
+  # and the label drifts whenever you scroll. Before ly starts, pin
+  # communication's saved position to its compositor so the greeter shows it.
+  # Position = order ly reads the sessions dir in (unsorted readdir, same as
+  # `ls -U`), shifted by one when ly's "shell" entry is on (it's listed first).
+  # xinitrc is hidden in configuration.nix, so nothing else comes before.
+  lyShellOffset = if (config.services.displayManager.ly.settings.shell or true) then 1 else 0;
+  lyPinSession = pkgs.writeShellScript "ly-pin-communication" ''
+    export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.gnugrep pkgs.gnused ]}
+    save=/etc/ly/save.txt
+    # No save file yet: let ly create it on first login (it fills in every user)
+    [ -f "$save" ] || exit 0
+    idx=$(ls -U ${config.services.displayManager.ly.settings.waylandsessions} \
+      | grep '\.desktop$' | grep -n -x '${compositor}.desktop' | cut -d: -f1)
+    [ -n "$idx" ] || exit 0
+    idx=$((idx - 1 + ${toString lyShellOffset}))
+    if grep -q '^communication:' "$save"; then
+      sed -i "s/^communication:.*/communication:$idx/" "$save"
+    else
+      echo "communication:$idx" >> "$save"
+    fi
   '';
 in
 {
-  # The session runs on Hyprland: Hyprland itself, default session, gtk
-  # portal + dconf. (./caelestia imports the same file — applied once.)
-  imports = [ ../shared/hyprland.nix ];
+  # The session needs a compositor: ./hyprland (preferred) or ./niri.
+  assertions = [{
+    assertion = (features.hyprland or false) || (features.niri or false);
+    message = "communication needs a compositor: turn on hyprland or niri (snow toggle hyprland on / snow toggle niri on).";
+  }];
 
   # Messenger lock + notification permission (see chromiumPolicy above).
   environment.etc."chromium/policies/managed/communication-messenger.json".text =
@@ -234,9 +278,10 @@ in
 
   # Qt theme plugins for this user's dark Qt apps (Telegram, WhatsApp/zapzap).
   # Installed system-wide exactly like NixOS's `qt` module did, but INERT:
-  # nothing selects them except the `env` lines in this user's Hyprland config
-  # below. (The `qt` module also exported QT_QPA_PLATFORMTHEME/QT_STYLE_OVERRIDE
-  # to every session — that part broke Plasma and is gone.)
+  # nothing selects them except the env lines in this user's compositor config
+  # (./hyprland.nix / ./niri.nix). (The `qt` module also exported
+  # QT_QPA_PLATFORMTHEME/QT_STYLE_OVERRIDE to every session — that part broke
+  # Plasma and is gone.)
   environment.systemPackages = with pkgs; [
     qgnomeplatform
     qgnomeplatform-qt6
@@ -244,9 +289,9 @@ in
     adwaita-qt6
   ];
 
-  # Force Hyprland for this user at login, whatever ly has selected.
+  # Force this user's compositor at login, whatever ly has selected.
   services.displayManager.ly.settings.setup_cmd = "${lySetup}";
-  # …and make the greeter show Hyprland for it on every boot.
+  # …and make the greeter show it for this user on every boot.
   systemd.services.display-manager.preStart = "${lyPinSession}";
 
   users.users.communication = {
@@ -257,11 +302,15 @@ in
   };
 
   home-manager.users.communication = { pkgs, config, ... }: {
-    # Reuse your existing Discord setup (nixcord + Equicord, same plugins)
-    imports = [ ../home/nixcord.nix ];
+    imports = [
+      # Reuse your existing Discord setup (nixcord + Equicord, same plugins)
+      ../home/nixcord.nix
+      # Compositor config + its bits of the bar
+      (import (if compositor == "hyprland" then ./hyprland.nix else ./niri.nix) comm)
+    ];
 
     # Dark GTK + portal color-scheme for this user (waybar, swaync, GTK4,
-    # Chromium/Electron via the gtk portal). Qt is in the Hyprland env below.
+    # Chromium/Electron via the gtk portal). Qt is in the compositor env.
     gtk = {
       enable = true;
       theme = {
@@ -285,7 +334,7 @@ in
     ];
 
     # Notification daemon + notification center.
-    # Started from Hyprland's exec-once (not a systemd user service), same as the bar.
+    # Started by the compositor at login (not a systemd user service), same as the bar.
     xdg.configFile."swaync/config.json".text = builtins.toJSON {
       positionX = "right";
       positionY = "top";
@@ -308,6 +357,7 @@ in
     # Top bar: Home, app tabs, clock + date, notifications. No logout/power
     # buttons and no logout key — leaving this session means rebooting.
     # No tray — every app already has its own tab.
+    # (Home button + tabs module: ./hyprland.nix / ./niri.nix.)
     programs.waybar = {
       enable = true;
       systemd.enable = false;
@@ -315,29 +365,12 @@ in
         layer = "top";
         position = "top";
         height = 30;
-        modules-left = [ "custom/home" "hyprland/workspaces" ];
         modules-center = [ "clock" ];
         modules-right = [ "custom/notifications" ];
 
         "custom/home" = {
           format = "Home";
           tooltip = false;
-          on-click = "hyprctl dispatch workspace ${homeWorkspace}";
-        };
-
-        "hyprland/workspaces" = {
-          format = "{icon}";
-          persistent-workspaces."*" = 7;
-          ignore-workspaces = [ homeWorkspace ];
-          format-icons = {
-            "1" = "Messenger 1";
-            "2" = "Messenger 2";
-            "3" = "Telegram";
-            "4" = "Discord";
-            "5" = "Signal";
-            "6" = "WhatsApp";
-            "7" = "Ente";
-          };
         };
 
         clock = {
@@ -359,8 +392,6 @@ in
           on-click-right = "${swaync-client} -d -sw";
           escape = true;
         };
-
-
       };
       style = ''
         * {
@@ -393,120 +424,6 @@ in
           font-weight: bold;
         }
       '';
-    };
-
-    wayland.windowManager.hyprland = {
-      enable = true;
-      configType = "hyprlang";
-      # Use the Hyprland from the NixOS module (programs.hyprland) you already have
-      package = null;
-      portalPackage = null;
-
-      settings = {
-        # Copy your monitor + NVIDIA env lines from your own Hyprland config here,
-        # they are per-user and won't carry over automatically.
-        monitor = [ ",preferred,auto,1" ];
-
-        # Ctrl+Alt+F1…F12 would switch to a text console where you could log
-        # in as audxius. srvrkeys:none stops the keyboard layout producing
-        # those console-switch keys, so Hyprland never sees them.
-        input.kb_options = "srvrkeys:none";
-
-        # Dark Qt apps — set for THIS session only, inherited by everything
-        # started from exec-once. Never system-wide: that broke Plasma.
-        env = [
-          "QT_QPA_PLATFORMTHEME,gnome"
-          "QT_STYLE_OVERRIDE,adwaita-dark"
-        ];
-
-        # Discord forks on startup, so the per-launch exec rule can't track it —
-        # match its window class instead.
-        windowrule = [
-          "match:class ^(discord)$, workspace 4 silent"
-        ];
-
-        exec-once = [
-          # Hands the ly/PAM login secret to kwalletd6 so the wallet opens silently.
-          # This is what Plasma runs at login; Hyprland doesn't do it on its own.
-          "${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init"
-
-          # Bar + notification daemon + Home screen behaviour
-          "${lib.getExe pkgs.waybar}"
-          "${lib.getExe' pkgs.swaynotificationcenter "swaync"}"
-          "${homeWatcher}"
-
-          # Volume popup daemon (swayosd-client in the binds talks to this)
-          "${lib.getExe' pkgs.swayosd "swayosd-server"}"
-
-          # Always on: block idle + sleep for as long as this session runs.
-          # Hyprland itself never blanks the screen (no hypridle here); this
-          # stops logind / anything else from idling or suspending the machine.
-          "${pkgs.systemd}/bin/systemd-inhibit --what=idle:sleep --mode=block --who=communication --why='phone mode, always on' ${pkgs.coreutils}/bin/sleep infinity"
-
-          "[workspace 1 silent] ${lib.getExe messenger1}"
-          "[workspace 2 silent] ${lib.getExe messenger2}"
-          "[workspace 3 silent] ${lib.getExe pkgs.telegram-desktop}"
-          "discord"
-          "[workspace 5 silent] ${lib.getExe signal}"
-          "[workspace 6 silent] ${lib.getExe pkgs.zapzap}"
-          "[workspace 7 silent] ${lib.getExe ente}"
-        ];
-
-        general = {
-          layout = "dwindle";
-          gaps_in = 0;
-          gaps_out = 0;
-          border_size = 0;
-        };
-
-        decoration.rounding = 0;
-        animations.enabled = false;
-
-        misc = {
-          disable_hyprland_logo = true;
-          disable_splash_rendering = true;
-          force_default_wallpaper = 0;
-        };
-
-        # Deliberately no terminal, no launcher, no killactive — and no way
-        # out of the session: no logout bind, no logout button, and no
-        # Ctrl+Alt+F-key console switching (input below). Leaving means
-        # rebooting. That friction is the point.
-        "$mod" = "SUPER";
-        # Home button: tap Super on its own (fires on release, and not when
-        # Super was used in a combo like Super+1). Super+0 still works too.
-        bindr = [ "$mod, Super_L, workspace, ${homeWorkspace}" ];
-
-        bind = [
-          "$mod, 0, workspace, ${homeWorkspace}"
-          "$mod, 1, workspace, 1"
-          "$mod, 2, workspace, 2"
-          "$mod, 3, workspace, 3"
-          "$mod, 4, workspace, 4"
-          "$mod, 5, workspace, 5"
-          "$mod, 6, workspace, 6"
-          "$mod, 7, workspace, 7"
-          "$mod, Tab, workspace, e+1"
-          "$mod SHIFT, Tab, workspace, e-1"
-          "$mod, N, exec, ${swaync-client} -t -sw"
-          "$mod SHIFT, N, exec, ${swaync-client} -d -sw"
-        ];
-
-        # Volume + brightness keys. l = work on lock screen, e = repeat when held.
-        # Both show a swayosd popup. Volume: swayosd does the change (5% steps,
-        # capped at 100%). Brightness: brightnessctl does the change (via
-        # logind, no extra groups), brightnessOsd then shows the level.
-        bindel = [
-          ", XF86AudioRaiseVolume, exec, ${swayosd-client} --output-volume +5 --max-volume 100"
-          ", XF86AudioLowerVolume, exec, ${swayosd-client} --output-volume -5 --max-volume 100"
-          ", XF86MonBrightnessUp, exec, ${brightnessOsd} 5%+"
-          ", XF86MonBrightnessDown, exec, ${brightnessOsd} 5%-"
-        ];
-        bindl = [
-          ", XF86AudioMute, exec, ${swayosd-client} --output-volume mute-toggle"
-          ", XF86AudioMicMute, exec, ${swayosd-client} --input-volume mute-toggle"
-        ];
-      };
     };
   };
 }

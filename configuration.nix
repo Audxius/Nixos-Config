@@ -167,6 +167,9 @@
 
   # Enable the KDE Plasma Desktop Environment.
   services.desktopManager.plasma6.enable = true;
+  # …and stays the default session, whatever compositor features are on
+  # (plasma, Hyprland and niri each try to set their own).
+  services.displayManager.defaultSession = lib.mkForce "plasma";
   
   services.tailscale = {
     enable = true;

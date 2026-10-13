@@ -6,8 +6,9 @@
 # Hand edits are fine, but keep the exact `  name = true;` shape (two-space
 # indent, one per line) or snow won't see the line.
 {
-  caelestia = true;      # ./caelestia     — Hyprland + caelestia shell for audxius
-  communication = true;  # ./communication — "phone mode" messaging-only user
+  hyprland = true;       # ./hyprland      — Hyprland compositor
+  caelestia = false;      # ./caelestia     — caelestia shell for audxius (needs hyprland)
+  communication = true;  # ./communication — "phone mode" user (runs on Hyprland, else niri)
   noctalia = true;
   niri = true;
 }

@@ -366,12 +366,12 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
-    Mod+T hotkey-overlay-title=null { spawn "kitty"; }
+    Mod+T repeat=false hotkey-overlay-title=null { spawn "kitty"; }
     // Ported from Hyprland: Super+Q terminal, Super+E file manager, Super+W browser.
-    Mod+Q hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
-    Mod+E hotkey-overlay-title="Open File Manager: dolphin" { spawn "dolphin"; }
-    Mod+W hotkey-overlay-title="Open Browser: zen" { spawn "zen-beta"; }
-    Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
+    Mod+Q repeat=false hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
+    Mod+E repeat=false hotkey-overlay-title="Open File Manager: dolphin" { spawn "dolphin"; }
+    Mod+W repeat=false hotkey-overlay-title="Open Browser: zen" { spawn "zen-beta"; }
+    Mod+D repeat=false hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     // Overridden by noctalia/home.nix (noctalia lock screen).
     Super+Alt+L hotkey-overlay-title=null { spawn "swaylock"; }
 
