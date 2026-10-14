@@ -34,5 +34,6 @@
     blender
     vscode
     wl-mirror
+    blockbench
   ];
 }

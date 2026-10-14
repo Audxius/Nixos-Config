@@ -36,7 +36,7 @@ let
     "calls"
   ];
 
-  messengerExt = pkgs.linkFarm "messenger-only-ext" [
+  messengerExtFiles = pkgs.linkFarm "messenger-only-ext-files" [
     {
       name = "manifest.json";
       path = pkgs.writeText "manifest.json" (builtins.toJSON {
@@ -75,6 +75,12 @@ let
       '';
     }
   ];
+  # Real files, not symlinks: Chromium refuses extension files that are
+  # symlinks pointing outside the extension folder (linkFarm's are), so the
+  # manifest loaded but lock.js / style.css silently never ran.
+  messengerExt = pkgs.runCommand "messenger-only-ext" { } ''
+    cp -rL ${messengerExtFiles} $out
+  '';
 
   # Chromium-only managed policy (/etc/chromium/policies). NOT via
   # programs.chromium: that module writes the same policies for Brave and
@@ -322,6 +328,22 @@ in
     };
 
     home.stateVersion = "25.11"; # set to the same value your main user uses
+
+    # Nothing starts itself here — the compositor launches every app. A
+    # leftover ~/.config/autostart/vesktop.desktop (Vesktop isn't installed
+    # for this user any more) was crashing at every login, and Discord's own
+    # "open on startup" would start a second copy. Hidden=true entries
+    # replace those files (the old ones are kept as *.backup).
+    home.file = lib.genAttrs
+      (map (n: ".config/autostart/${n}.desktop") [ "vesktop" "discord" "discord-stable" ])
+      (_: {
+        text = ''
+          [Desktop Entry]
+          Type=Application
+          Name=Disabled
+          Hidden=true
+        '';
+      });
 
     home.packages = [
       pkgs.swaynotificationcenter

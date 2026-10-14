@@ -111,6 +111,15 @@ let
     hotkey-overlay { skip-at-startup; }
     recent-windows { off; }
 
+    // Apps must not draw their own title bars (Messenger's Chromium window
+    // showed one with – □ ×). niri draws none either, same as Hyprland.
+    prefer-no-csd
+
+    // No overview: no top-left hot corner (and nothing bound to open it).
+    gestures {
+        hot-corners { off; }
+    }
+
     workspace ${q homeWorkspace}
     ${lib.concatMapStringsSep "\n" (app: "workspace ${q app.ws}") comm.apps}
 
