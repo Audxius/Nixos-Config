@@ -32,6 +32,19 @@ in
       }
     ''
 
+    # Godot's dialogs (Project Settings, file pickers, …) share the editor's
+    # app-id, so float everything but the editor ("… - Godot Engine") and
+    # project manager ("Godot Engine - Project Manager") main windows.
+    ''
+
+      window-rule {
+          match app-id=r#"^org\.godotengine\."#
+          exclude title="Godot Engine"
+          exclude title="^$"
+          open-floating true
+      }
+    ''
+
     # kitty/Dolphin open-maximized rule, toggled by niri-auto-width. Last, so it
     # wins over the rules above.
     ''

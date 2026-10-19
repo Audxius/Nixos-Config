@@ -4,7 +4,17 @@
 { lib, pkgs, ... }:
 
 let
-  noctalia = "${pkgs.noctalia-shell}/bin/noctalia-shell";
+  # Drop the "Bluetooth enabled/disabled" toasts: the USB BT chip resets on every
+  # suspend/resume, so they fire on each wake without anything being toggled.
+  noctalia-shell = pkgs.noctalia-shell.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace Services/Networking/BluetoothService.qml \
+        --replace-warn 'ToastService.showNotice(I18n.tr("common.bluetooth"), I18n.tr("common.enabled"), "bluetooth");' "" \
+        --replace-warn 'ToastService.showNotice(I18n.tr("common.bluetooth"), I18n.tr("common.disabled"), "bluetooth-off");' ""
+    '';
+  });
+
+  noctalia = "${noctalia-shell}/bin/noctalia-shell";
 
   # `ipc "launcher toggle"` -> spawn "<noctalia>" "ipc" "call" "launcher" "toggle";
   ipc = cmd:
@@ -14,7 +24,7 @@ let
     };";
 in
 {
-  home.packages = [ pkgs.noctalia-shell ];
+  home.packages = [ noctalia-shell ];
 
   # Started by niri only, so it doesn't also launch in the Plasma / Hyprland sessions.
   systemd.user.services.noctalia = {
