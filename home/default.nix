@@ -16,6 +16,8 @@
     ./apps/zen-browser.nix
     ./shell/zsh.nix
     ./shell/zellij.nix
+    ./shell/ssh.nix
+    ./apps/syncthing.nix
     ./apps/gimp.nix
     ./apps/godot.nix
   ];
