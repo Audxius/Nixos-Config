@@ -1,0 +1,4 @@
+# Secrets: synced with the homelab by Syncthing instead (home/apps/syncthing.nix)
+.env
+# Syncthing marker folder
+.stfolder
