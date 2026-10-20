@@ -6,6 +6,7 @@
     ./hardware-configuration.nix
     ./system/nvidia.nix
     ./system/mullvad-tailscale.nix
+    ./system/work.nix
     # Home manager
     inputs.home-manager.nixosModules.home-manager
   ];
@@ -62,14 +63,15 @@
   programs.steam.enable = true;
 
   # System-level git (/etc/gitconfig): lets git trust the repo even as root,
-  # and installs git system-wide.
+  # and installs git system-wide. A list, so the order is kept: the work
+  # identity (system/work.nix) comes after this and wins in work repos.
   programs.git = {
     enable = true;
-    config = {
+    config = [{
       safe.directory = "/etc/nixos";
       user.name = "Audxius";
       user.email = "audxius@protonmail.com";
-    };
+    }];
   };
 
   # HPN-SSH instead of plain OpenSSH: same ssh/scp/sftp commands, but much

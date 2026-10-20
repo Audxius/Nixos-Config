@@ -19,6 +19,7 @@
     ./shell/ssh.nix
     ./shell/ssh-work.nix
     ./apps/syncthing.nix
+    ./apps/buildlab.nix
     ./apps/gimp.nix
     ./apps/godot.nix
   ];

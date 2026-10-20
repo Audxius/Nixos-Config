@@ -29,4 +29,9 @@
     ra-na = { HostName = "ra-na.peplink.com"; User = "audrius.barauskis"; };
     ra-na2 = { HostName = "ra-na2.peplink.com"; User = "audrius.barauskis"; };
   };
+
+  # The work key has a passphrase, so its public half can't be derived without
+  # it; it's not secret, so it lives here (buildlab uses it to check the agent)
+  home.file.".ssh/work/new_id_ed25519.pub".text =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICs/x6mgZPuzvd5joNbcEnTLm/pXJTsi/GMyJWhOTzEs audrius.barauskis@peplink.com\n";
 }

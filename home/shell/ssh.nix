@@ -27,12 +27,13 @@ let
         for var in ''${!SSH_KEY_@}; do
           file="$2/''${var#SSH_KEY_}"
           printf '%s\n' "''${!var}" > "$file"
-          # The .pub can only be made without a passphrase; ssh doesn't need it
-          if ssh-keygen -y -P "" -f "$file" > "$file.pub" 2>/dev/null; then
+          # The .pub can only be made without a passphrase (protected keys get
+          # theirs from the config, e.g. ./ssh-work.nix)
+          if pub=$(ssh-keygen -y -P "" -f "$file" 2>/dev/null); then
+            printf '%s\n' "$pub" > "$file.pub"
             echo "wrote $file"
           else
-            rm -f "$file.pub"
-            echo "wrote $file (passphrase-protected, so no .pub)"
+            echo "wrote $file (passphrase-protected, so no .pub made)"
           fi
         done
       )
