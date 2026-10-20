@@ -8,7 +8,9 @@
     enable = true;
     package = pkgs.ollama-cuda;
     # Kept downloaded. 4B fits in the 3050's 4 GB of VRAM.
-    loadModels = [ "qwen3:4b" ];
+    #  - qwen3:4b-instruct answers straight away (the default in Open WebUI)
+    #  - qwen3:4b "thinks" first: slower, for questions that need reasoning
+    loadModels = [ "qwen3:4b-instruct" "qwen3:4b" ];
     # Halve the memory the conversation takes on the GPU (8-bit KV cache), so the
     # whole model fits in VRAM instead of spilling layers to the much slower CPU.
     environmentVariables = {
@@ -27,7 +29,7 @@
       ENABLE_PERSISTENT_CONFIG = "False";
 
       OLLAMA_BASE_URL = "http://127.0.0.1:11434";
-      DEFAULT_MODELS = "qwen3:4b";
+      DEFAULT_MODELS = "qwen3:4b-instruct";
       # Single user on this machine only, so no login screen
       WEBUI_AUTH = "False";
       # Web search through DuckDuckGo (no API key). The toggle is under the
