@@ -36,6 +36,11 @@
       # "+" in the chat box.
       ENABLE_WEB_SEARCH = "True";
       WEB_SEARCH_ENGINE = "duckduckgo";
+      # No built-in tools (memory, notes, terminals, …): their descriptions were
+      # sent with every message, ~6000 tokens, more than the model's whole 4096
+      # context, so even "hi" failed. Web search still works, the classic way:
+      # Open WebUI searches and adds the relevant bits to your message.
+      DEFAULT_MODEL_METADATA = builtins.toJSON { capabilities.builtin_tools = false; };
       # Each of these is an extra request to the model after every message,
       # which a small local model makes slow. Chat titles are kept.
       ENABLE_TAGS_GENERATION = "False";
