@@ -3,9 +3,7 @@
 # Toggled from features.nix (`snow toggle communication`). When it's off this folder
 # is never imported: no user, no packages, no session for it.
 #
-# The session runs on Hyprland when the `hyprland` feature is on, otherwise on
-# niri — same apps, tabs, Home screen and keys on both (./hyprland.nix,
-# ./niri.nix). At least one of the two has to be on.
+# The session runs on niri (./niri.nix), so the `niri` feature has to be on.
 { config, lib, pkgs, features, ... }:
 
 let
@@ -120,7 +118,7 @@ let
   # Signal and Ente start at the same moment as the wallet and lose the race,
   # so their wrappers wait (max ~15s) for the Secret Service to appear on D-Bus.
   # `exec` keeps the same PID, so the window can still be traced back to this
-  # launch (Hyprland's per-launch workspace rule, niri's window placer).
+  # launch (niri's window placer).
   waitForWallet = ''
     for _ in $(seq 30); do
       ${pkgs.systemd}/bin/busctl --user status org.freedesktop.secrets >/dev/null 2>&1 && break
@@ -128,7 +126,7 @@ let
     done
   '';
 
-  # Signal must be told to use KWallet — under Hyprland/niri Electron can't detect KDE.
+  # Signal must be told to use KWallet — under niri Electron can't detect KDE.
   signal = pkgs.writeShellScriptBin "signal" ''
     ${waitForWallet}
     exec ${lib.getExe pkgs.signal-desktop} --password-store=kwallet6 "$@"
@@ -153,16 +151,10 @@ let
     exec ${swayosd-client} --custom-icon display-brightness-symbolic --custom-progress "$frac"
   '';
 
-  # ---------------------------------------------------------------------------
-  # Which compositor this user's session runs on: Hyprland when that feature
-  # is on, niri otherwise. Both give the same phone: same apps, same tabs, same
-  # Home screen, same keys. Compositor-specific parts live in ./hyprland.nix
-  # and ./niri.nix.
-  # ---------------------------------------------------------------------------
-  compositor = if features.hyprland or false then "hyprland" else "niri";
+  compositor = "niri";
 
-  # One app per tab, in tab order (Super+1 … Super+7). `ws` is its workspace
-  # name under niri (Hyprland just uses the position: 1…7).
+  # One app per tab, in tab order (Super+1 … Super+7). `ws` is its niri
+  # workspace name.
   apps = [
     { label = "Messenger 1"; ws = "messenger-1"; exe = lib.getExe messenger1; }
     { label = "Messenger 2"; ws = "messenger-2"; exe = lib.getExe messenger2; }
@@ -178,7 +170,7 @@ let
   # Started at login on both compositors.
   autostart = [
     # Hands the ly/PAM login secret to kwalletd6 so the wallet opens silently.
-    # This is what Plasma runs at login; Hyprland/niri don't do it on their own.
+    # This is what Plasma runs at login; niri doesn't do it on its own.
     "${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init"
 
     # Bar + notification daemon
@@ -224,7 +216,7 @@ let
   enterHome = "touch ${onHome}; ${swaync-client} -op -sw";
   leaveHome = "rm -f ${onHome}; ${swaync-client} -cp -sw";
 
-  # Everything ./hyprland.nix and ./niri.nix need from here.
+  # Everything ./niri.nix needs from here.
   comm = {
     inherit apps autostart homePanel enterHome leaveHome
       swaync-client swayosd-client brightnessOsd;
@@ -238,7 +230,7 @@ let
   # unchanged.
   # ---------------------------------------------------------------------------
   dm = config.services.displayManager;
-  desktopName = if compositor == "hyprland" then "Hyprland" else "niri";
+  desktopName = "niri";
   lySetup = pkgs.writeShellScript "ly-setup" ''
     if [ "$(${pkgs.coreutils}/bin/id -un)" = communication ]; then
       export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=${desktopName} XDG_SESSION_DESKTOP=${desktopName}
@@ -272,10 +264,10 @@ let
   '';
 in
 {
-  # The session needs a compositor: ./hyprland (preferred) or ./niri.
+  # The session runs on niri.
   assertions = [{
-    assertion = (features.hyprland or false) || (features.niri or false);
-    message = "communication needs a compositor: turn on hyprland or niri (snow toggle hyprland on / snow toggle niri on).";
+    assertion = features.niri or false;
+    message = "communication runs on niri: turn it on (snow toggle niri on).";
   }];
 
   # Messenger lock + notification permission (see chromiumPolicy above).
@@ -285,7 +277,7 @@ in
   # Qt theme plugins for this user's dark Qt apps (Telegram, WhatsApp/zapzap).
   # Installed system-wide exactly like NixOS's `qt` module did, but INERT:
   # nothing selects them except the env lines in this user's compositor config
-  # (./hyprland.nix / ./niri.nix). (The `qt` module also exported
+  # (./niri.nix). (The `qt` module also exported
   # QT_QPA_PLATFORMTHEME/QT_STYLE_OVERRIDE to every session — that part broke
   # Plasma and is gone.)
   environment.systemPackages = with pkgs; [
@@ -312,7 +304,7 @@ in
       # Reuse your existing Discord setup (nixcord + Equicord, same plugins)
       ../../home/apps/nixcord.nix
       # Compositor config + its bits of the bar
-      (import (if compositor == "hyprland" then ./hyprland.nix else ./niri.nix) comm)
+      (import ./niri.nix comm)
     ];
 
     # Dark GTK + portal color-scheme for this user (waybar, swaync, GTK4,
@@ -379,7 +371,7 @@ in
     # Top bar: Home, app tabs, clock + date, notifications. No logout/power
     # buttons and no logout key — leaving this session means rebooting.
     # No tray — every app already has its own tab.
-    # (Home button + tabs module: ./hyprland.nix / ./niri.nix.)
+    # (Home button + tabs module: ./niri.nix.)
     programs.waybar = {
       enable = true;
       systemd.enable = false;

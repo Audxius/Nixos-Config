@@ -15,6 +15,9 @@
 
   nixpkgs.config.allowUnfree = true;
 
+  # Build fixes for packages the latest nixpkgs broke (each says when it can go)
+  nixpkgs.overlays = [ (import ../overlays/fixes.nix) ];
+
   # cache.nixos.org never builds unfree packages, so things like modrinth-app
   # used to compile from source on every update. nix-community's cache has
   # them prebuilt.

@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+
     
     # To have zen-browser
     zen-browser = {
@@ -54,7 +55,6 @@
       modules = [
         ./hosts/wither
       ]
-      ++ optional features.hyprland      ./features/hyprland
       ++ optional features.communication ./features/communication
       ++ optional features.niri          ./features/niri
       ++ optional features.noctalia ./features/noctalia;

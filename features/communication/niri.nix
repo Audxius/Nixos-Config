@@ -1,8 +1,7 @@
 # features/communication/niri.nix — the communication session on niri.
 #
-# Used when the `hyprland` feature is off (see ./default.nix); needs the `niri`
-# feature for niri itself (and its keyd Super-tap → XF86Launch7 for Home).
-# Same phone as ./hyprland.nix: one named workspace per app, a "home"
+# The communication session (see ./default.nix).
+# One named workspace per app, a "home"
 # workspace with the notification panel, same keys, no way out.
 # `comm` is the shared bits from ./default.nix.
 comm:
@@ -41,7 +40,7 @@ let
         done
   '';
 
-  # niri has no "open this launch on workspace N" like Hyprland's
+  # niri has no "open this launch on workspace N" like some compositors'
   # `[workspace N silent]`, so: launch every app, remember its PID, and move
   # each new window whose process is (or descends from) one of those PIDs to
   # that app's workspace, without following it. The event stream starts with
@@ -112,7 +111,7 @@ let
     recent-windows { off; }
 
     // Apps must not draw their own title bars (Messenger's Chromium window
-    // showed one with – □ ×). niri draws none either, same as Hyprland.
+    // showed one with – □ ×). niri draws none either.
     prefer-no-csd
 
     // No overview: no top-left hot corner (and nothing bound to open it).
@@ -152,7 +151,7 @@ let
         Mod+Shift+N { spawn-sh "${swaync-client} -d -sw"; }
 
         // Volume + brightness keys, also on the lock screen, repeat when held.
-        // Both show a swayosd popup (same as ./hyprland.nix).
+        // Both show a swayosd popup.
         XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "${swayosd-client} --output-volume +5 --max-volume 100"; }
         XF86AudioLowerVolume allow-when-locked=true { spawn-sh "${swayosd-client} --output-volume -5 --max-volume 100"; }
         XF86MonBrightnessUp allow-when-locked=true { spawn-sh "${brightnessOsd} 5%+"; }

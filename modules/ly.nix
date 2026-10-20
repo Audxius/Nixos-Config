@@ -8,15 +8,13 @@
       save = true;   # remembers the last user, and the last session per user
 
       # --- session list ---
-      # Only Plasma (Wayland) plus enabled compositor sessions.
-      # Hides "Hyprland (uwsm-managed)", every X11 session (Plasma X11 etc),
+      # Only Plasma (Wayland) plus niri when it's enabled.
+      # Hides every X11 session (Plasma X11 etc),
       # and ly's built-in xinitrc entry. The "shell" entry stays.
       waylandsessions = let
         dir = "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
       in "${pkgs.linkFarm "ly-wayland-sessions" (
         [ { name = "plasma.desktop"; path = "${dir}/plasma.desktop"; } ]
-        ++ lib.optional config.programs.hyprland.enable
-          { name = "hyprland.desktop"; path = "${dir}/hyprland.desktop"; }
         ++ lib.optional config.programs.niri.enable
           { name = "niri.desktop"; path = "${dir}/niri.desktop"; }
       )}";

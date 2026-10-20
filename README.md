@@ -1,7 +1,7 @@
 # NixOS config — `wither`
 
 My laptop's whole system as one flake: KDE Plasma as the everyday desktop,
-optional Hyprland / niri / Noctalia setups that can be switched on and off,
+an optional niri + Noctalia setup that can be switched on and off,
 a locked-down "phone mode" user, and `snow`, a small command that manages it all.
 
 ## Everyday use: `snow`
@@ -50,15 +50,16 @@ home/                      audxius's home-manager config
   default.nix                imports + small bits (JDKs for Modrinth, editor)
   packages.nix               installed apps — this is what `snow -S/-R` edits
   shell/                     zsh, bash, kitty, zellij, fastfetch
-  desktop/                   Plasma (plasma-manager), GTK theme, kded
+  desktop/                   Plasma (plasma-manager), GTK theme
   apps/                      Zen browser, Discord (nixcord), GIMP, Godot
 features/                  optional parts, each switched in features.nix
-  hyprland/                  Hyprland compositor
   niri/                      niri compositor + its config
   noctalia/                  Noctalia shell
   communication/             "phone mode" user (see below)
 pkgs/snow/                 the `snow` command + its tab completion
-overlays/                  package tweaks (Unity Hub)
+overlays/                  package tweaks: unityhub.nix, and fixes.nix (build fixes for packages
+                             the latest nixpkgs broke)
+patches/                   source patches used by overlays/fixes.nix
 wallpapers/
 ```
 
@@ -71,13 +72,12 @@ Something you want to switch on and off → a folder in `features/` plus a line 
 
 | Feature | What it is |
 |---|---|
-| `hyprland` | Hyprland compositor, as an extra login session next to Plasma |
-| `niri` | niri scrolling compositor, also a separate session |
+| `niri` | niri scrolling compositor, as an extra login session next to Plasma |
 | `noctalia` | Noctalia desktop shell (bar, launcher, notifications) |
-| `communication` | a second user, `communication`, that logs straight into a phone-like session: Messenger (×2), Telegram, Discord, Signal, WhatsApp and Ente as tabs, notification panel as the home screen, no way out except rebooting. Runs on Hyprland if it's on, otherwise niri. |
+| `communication` | a second user, `communication`, that logs straight into a phone-like session: Messenger (×2), Telegram, Discord, Signal, WhatsApp and Ente as tabs, notification panel as the home screen, no way out except rebooting. Runs on niri. |
 
-Plasma is always there and always the default session; the others only add
-entries to the login screen.
+Plasma is always there and always the default session; niri only adds an entry
+to the login screen.
 
 ## Networking notes
 
@@ -104,6 +104,9 @@ For a different machine, copy `hosts/wither/` to `hosts/<name>/`, replace its
 - **A rebuild fails** — `snow -S/-R/-Syu` already put the file back. For hand
   edits, the error names the file and line; `snow test` lets you try fixes
   without leaving a boot entry.
+- **An update breaks one package** (it fails to build on the new nixpkgs) — fix it
+  in `overlays/fixes.nix` (a patch or build flag) rather than holding it back, so
+  everything stays on the latest version. Each fix there says when it can go.
 - **The new system boots badly** — pick an older generation in the boot menu
   (the last 10 are kept), then fix and rebuild.
 - **Old generations** are garbage-collected weekly after 14 days.

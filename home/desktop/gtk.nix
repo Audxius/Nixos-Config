@@ -14,7 +14,7 @@
     # Writing them here also overwrites the stale dconf values the (removed)
     # caelestia shell left behind (adw-gtk3-dark / Papirus, neither installed). color-scheme is
     # what GTK4/libadwaita, Chromium/Electron and Zen ask the portal for under
-    # Hyprland; Plasma answers that from its own (Breeze Dark) settings.
+    # niri; Plasma answers that from its own (Breeze Dark) settings.
     iconTheme = {
       name = "breeze-dark";
       package = pkgs.kdePackages.breeze-icons;

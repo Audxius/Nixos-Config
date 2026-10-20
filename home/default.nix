@@ -18,7 +18,6 @@
     ./shell/zellij.nix
     ./apps/gimp.nix
     ./apps/godot.nix
-    ./desktop/kded.nix
   ];
 
   home.username = "audxius";

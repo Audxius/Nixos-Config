@@ -10,8 +10,8 @@
   # Niri can't bind a bare modifier, so keyd turns a quick Super tap into
   # Super-tap + F16, which xkb turns into XF86Launch7 (bound in
   # noctalia/home.nix). Holding Super still
-  # acts as Super. Plasma and Hyprland still see the normal Super tap too, so
-  # their tap-Super launchers keep working.
+  # acts as Super. Plasma still sees the normal Super tap too, so its
+  # tap-Super launcher keeps working.
   services.keyd = {
     enable = true;
     keyboards.default = {

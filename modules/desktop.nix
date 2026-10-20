@@ -3,7 +3,7 @@
 
 {
   services.desktopManager.plasma6.enable = true;
-  # …and stays the default session (plasma, Hyprland and niri each try to set their own)
+  # …and stays the default session (niri tries to set its own)
   services.displayManager.defaultSession = lib.mkForce "plasma";
 
   environment.plasma6.excludePackages = with pkgs.kdePackages; [

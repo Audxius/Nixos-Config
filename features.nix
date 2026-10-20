@@ -6,8 +6,7 @@
 # Hand edits are fine, but keep the exact `  name = true;` shape (two-space
 # indent, one per line) or snow won't see the line.
 {
-  hyprland = true;       # Hyprland compositor
-  communication = true;  # "phone mode" user (runs on Hyprland, else niri)
+  communication = true;  # "phone mode" user (runs on niri)
   noctalia = true;       # Noctalia desktop shell (bar, launcher, notifications)
   niri = true;           # niri scrolling compositor
 }
