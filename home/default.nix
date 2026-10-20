@@ -17,6 +17,7 @@
     ./shell/zsh.nix
     ./shell/zellij.nix
     ./shell/ssh.nix
+    ./shell/ssh-work.nix
     ./apps/syncthing.nix
     ./apps/gimp.nix
     ./apps/godot.nix
