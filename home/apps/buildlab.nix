@@ -1,10 +1,12 @@
 # `buildlab`: Peplink's firmware build container (gerrit: pepos/build/buildlab),
-# run the way the FusionWifi wiki describes ("Build pepos image with buildlab").
+# started like the firmware repo's own compose.mono.yml does (the FusionWifi
+# wiki page "Build pepos image with buildlab" is older than that).
 #
 #   mkdir fw && cd fw && buildlab     first run in an empty folder: checks out
 #                                     pepos/build/firmware there, opens a shell
 #   buildlab                          later: a shell in the container, in this folder
-#   buildlab make -j6 all.d           run a command in it directly
+#   buildlab make -j12 all.d V=0      run a command in it directly (its exit
+#                                     status is passed on, so && works)
 #   buildlab help                     the container's own help
 #
 # The folder you run it in is the build folder; ~/buildlab/lab-home is the
@@ -37,16 +39,19 @@ let
       tty=()
       [ -t 0 ] && tty=(-t)
 
-      # USE_FAKEROOT=0: the LT team's way; otherwise fakeroot needs ptrace
-      # opened up for the whole laptop (kernel.yama.ptrace_scope = 0)
+      # Same settings as the firmware repo's compose.yml, except the user: there it
+      # is $USER, but it has to be the Gerrit name, which the container takes
+      # from LAB_EMAIL by default
       exec docker run --rm -i "''${tty[@]}" --privileged \
         -v "$lab:/home/user" \
-        -v "$PWD:/home/user/build" \
+        -v "$PWD:/build" \
         -v /etc/localtime:/etc/localtime:ro \
         -v "$SSH_AUTH_SOCK:/import/sock" \
         -e LAB_ID="$(id -u):$(id -g)" \
         -e LAB_EMAIL=audrius.barauskis@peplink.com \
-        -e USE_FAKEROOT=0 \
+        -e LAB_GROUP=buildlab \
+        -e LAB_BUILD_DIR=/build \
+        -e LAB_RET_STATUS=y \
         docker-registry.peplink.com/buildlab:latest "$@"
     '';
   };
