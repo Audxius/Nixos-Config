@@ -31,6 +31,18 @@ let
         email = audrius.barauskis@peplink.com
       EOF
 
+      # The signing server (keyservice) got new host keys on 2026-09-08 (buildlab
+      # commit 52a1d4d), after the current image (v18.0) was built, so its
+      # /etc/ssh/ssh_known_hosts still has the old one and signing fails with
+      # "host key mismatch". known_hosts2 is also read by ssh, and a matching
+      # key there wins. Remove when `docker inspect` shows an image newer than
+      # 2026-09-08.
+      cat > "$lab/.ssh/known_hosts2" <<'EOF'
+      keyservice.pepos.peplink.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDIWOU/IifwC8BOcMJFpvk3bp0LvdRXqHEn646fbzTz5VX1SPiHXvRqTuPjyZCndPIp9pKgVdrjIYi3jYTnIAtN6WEPHNGCDiBWP9pjc2DrzRCT7Dhb1k9so2Qljxa7tikfpf5PyTPgaHT1SswrAaMIIYa154YLbkLf8D0Hqp9WLZ5FemV/M1upatKiZcelG0XJu3qRnsbtj6+MjtG4JpoqlMTODpZMwAp6fJ/Y/Ze/2wlEoqyVaRfVHqXZ9e2TkM6ExvuxZtGVXICtukENPRSC3Iwml0mMpKDznjGCVOAwCHQ8vGAM+DrrQN0s2MNN2tjX2HRp7on7jDSWMKr+ebPgfUNQvFcLl9x1vEyB1EB2mKs2RnGxWHwuGpupVLcSveEXfk1jAwNUdR08QMpXj/6JmnEIFbOTCRkjpgPnAkqOFrSVEtysxqdV22ylxrx4A/GgoqElvidFsToC4WFun3tDNUxphoFQ4URvVln/jTXMfq16DgVk+eYDvazKjY/UNm8=
+      keyservice.pepos.peplink.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBP6b+2zVOnoEUvQufSlSSSzBQihmTeEuwJJx2kElDp9o5X4oipi+SnKyqIwhFgZeZ5acfQQBW8JhV9KHJGJ/WkI=
+      keyservice.pepos.peplink.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFBglG7I54+Dcq9Fyrf2DPYR8nFtYwHNfCSYFVmGYHdS
+      EOF
+
       # Gerrit is reached with the work key through the SSH agent; it has a
       # passphrase, so unlock it in the agent once if it isn't already
       key="$HOME/.ssh/work/new_id_ed25519"
