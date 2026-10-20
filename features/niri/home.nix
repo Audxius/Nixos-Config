@@ -96,4 +96,20 @@ in
     };
     Install.WantedBy = [ "niri.service" ];
   };
+
+  # After a Plasma session, the desktop portal can come back up still thinking
+  # it's in KDE and tell apps to use light mode (Zen starting light). Restart it
+  # once niri's session environment is in place so it answers for niri.
+  systemd.user.services.niri-portal-reset = {
+    Unit = {
+      Description = "Restart the desktop portal for the niri session";
+      PartOf = [ "niri.service" ];
+      After = [ "niri.service" ];
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.systemd}/bin/systemctl --user try-restart xdg-desktop-portal.service";
+    };
+    Install.WantedBy = [ "niri.service" ];
+  };
 }
