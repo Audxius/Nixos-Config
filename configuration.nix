@@ -72,6 +72,10 @@
     };
   };
 
+  # HPN-SSH instead of plain OpenSSH: same ssh/scp/sftp commands, but much
+  # faster big transfers over high-latency links (bigger, self-tuning buffers)
+  programs.ssh.package = pkgs.openssh_hpn;
+
   programs.zsh.enable = true;   # registers zsh in /etc/shells
   users.users.audxius.shell = pkgs.zsh;
 

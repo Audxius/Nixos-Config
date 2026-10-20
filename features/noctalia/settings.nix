@@ -580,7 +580,7 @@
     enableMarkdown = false;
     density = "default";
     monitors = [ ];
-    location = "top_right";
+    location = "bottom_right";
     overlayLayer = true;
     backgroundOpacity = 1;
     respectExpireTimeout = false;
