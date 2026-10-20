@@ -32,15 +32,35 @@
       DEFAULT_MODELS = "qwen3:4b-instruct";
       # Single user on this machine only, so no login screen
       WEBUI_AUTH = "False";
-      # Web search through DuckDuckGo (no API key). The toggle is under the
-      # "+" in the chat box.
+      # Web search through DuckDuckGo (no API key).
       ENABLE_WEB_SEARCH = "True";
       WEB_SEARCH_ENGINE = "duckduckgo";
-      # No built-in tools (memory, notes, terminals, …): their descriptions were
-      # sent with every message, ~6000 tokens, more than the model's whole 4096
-      # context, so even "hi" failed. Web search still works, the classic way:
-      # Open WebUI searches and adds the relevant bits to your message.
-      DEFAULT_MODEL_METADATA = builtins.toJSON { capabilities.builtin_tools = false; };
+      # The model decides by itself when to search: web search is on by default
+      # and given to it as a tool it can call (or not). Only the search tools
+      # though: all of Open WebUI's built-in tools (memory, notes, …) together
+      # are ~6000 tokens of descriptions sent with every message, too much for
+      # a small model.
+      DEFAULT_MODEL_METADATA = builtins.toJSON {
+        defaultFeatureIds = [ "web_search" ];
+        builtinTools = {
+          web_search = true;
+          time = true;
+          automations = false; calendar = false; channels = false; chats = false;
+          code_interpreter = false; files = false; image_generation = false;
+          knowledge = false; memory = false; notes = false; notifications = false;
+          skills = false; subagents = false; tasks = false; user_input = false;
+        };
+      };
+      DEFAULT_MODEL_PARAMS = builtins.toJSON {
+        # Room for search results; still mostly on the GPU (~39 tok/s vs ~47 at 4096)
+        num_ctx = 8192;
+        # Small models confidently make up facts, so tell it to look them up
+        system = ''
+          Today is {{CURRENT_DATE}}. Your own memory of facts (dates, names,
+          releases, prices, news, anything specific or recent) is unreliable:
+          for those, use search_web first instead of guessing. For chat,
+          writing, rewording, maths or code, just answer.'';
+      };
       # Each of these is an extra request to the model after every message,
       # which a small local model makes slow. Chat titles are kept.
       ENABLE_TAGS_GENERATION = "False";
