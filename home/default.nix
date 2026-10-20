@@ -2,11 +2,11 @@
 
 {
   imports = [
-    # Apps (edited by `snow -S` / `snow -R`)
+    # All the packages
     ./packages.nix
 
 
-    # Per-app configuration
+    #All the configs for the packages
     ./shell/bash.nix
     ./shell/fastfetch.nix
     ./desktop/gtk.nix
@@ -30,7 +30,7 @@
     ".jdks/jdk21".source = pkgs.jdk21;
     ".jdks/jdk25".source = pkgs.jdk25;
   };
-  # git identity + safe.directory come from the system-wide git config (modules/repo.nix)
+  # git identity + safe.directory come from the system-wide git config (configuration.nix)
 
   # Makes it so I dont need sudo to edit some files
   home.sessionVariables = {

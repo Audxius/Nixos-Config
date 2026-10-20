@@ -2,7 +2,7 @@
 _snow() {
   local cur=${COMP_WORDS[COMP_CWORD]} flake=${SNOW_FLAKE:-/etc/nixos}
   if [ "$COMP_CWORD" -eq 1 ]; then
-    COMPREPLY=( $(compgen -W "-S -R -Ss -Syu sync test rebuild edit toggle features --help status log push pull diff add commit" -- "$cur") )
+    COMPREPLY=( $(compgen -W "-S -R -Ss -Syu rebuild edit toggle features --help status log push pull diff add commit" -- "$cur") )
   elif [ "${COMP_WORDS[1]}" = edit ] && [ "$COMP_CWORD" -eq 2 ]; then
     # every config file, as a path and as a bare name
     local files

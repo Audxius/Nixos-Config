@@ -4,7 +4,7 @@
 # snow edits those files, rebuilds, and commits + pushes on success (rolling the
 # file back if the rebuild fails). Anything it doesn't know is passed to git.
 #
-# /etc/nixos belongs to audxius (modules/repo.nix), so edits and git run as you;
+# /etc/nixos belongs to audxius (configuration.nix), so edits and git run as you;
 # only nixos-rebuild needs sudo.
 
 FLAKE=${SNOW_FLAKE:-/etc/nixos}
@@ -13,7 +13,7 @@ PKGFILE=$FLAKE/home/packages.nix
 FEATFILE=$FLAKE/features.nix
 
 rebuild() {
-  sudo nixos-rebuild "${1:-switch}" --flake "$FLAKE#$HOST"
+  sudo nixos-rebuild switch --flake "$FLAKE#$HOST"
 }
 
 # After a successful rebuild: if features.nix differs from the last commit
@@ -36,16 +36,12 @@ cmd_help() {
 snow - declarative nixos package manager (kinda)
 
   snow -Ss <query>                           search packages (like the website)
-  snow -S <pkg> [<pkg> ...] [--comment "x"]  install package(s): edit packages.nix, rebuild, commit, push
-                                             (with a batch, every package gets the comment)
+  snow -S <pkg> [<pkg> ...]                  install package(s): edit packages.nix, rebuild, commit, push
   snow -Syu                                  update flake inputs, rebuild, commit, push
-  snow -R <pkg> [<pkg> ...]                  remove package(s) + their comments, rebuild, commit, push
+  snow -R <pkg> [<pkg> ...]                  remove package(s), rebuild, commit, push
   snow features                              list optional features (features.nix) and their state
   snow toggle <feature> [on|off]             flip (or set) a feature — NOT applied until the next rebuild
                                              (snow rebuild / -S / -R / -Syu), which then commits + pushes it
-  snow sync                                  add + commit + pull + push, fully sync with the repo
-  snow test                                  TRY the current config now, WITHOUT a boot entry
-                                             (if it's broken, just reboot — you're back on the last good one)
   snow rebuild                               rebuild the system from /etc/nixos (+ commit pending toggles)
   snow edit <file>                           edit any config file, by name or path (tab completion works)
   snow --help                                this
@@ -134,22 +130,6 @@ cmd_edit() {
   "${EDITOR:-nvim}" "$target"
 }
 
-cmd_sync() {
-  git -C "$FLAKE" add -A
-  if ! git -C "$FLAKE" diff --cached --quiet; then
-    git -C "$FLAKE" commit -m "snow sync: $(date +%F_%H:%M)" > /dev/null
-  fi
-  if ! git -C "$FLAKE" pull --rebase; then
-    echo "snow: conflicts with remote, opening meld..."
-    git -C "$FLAKE" mergetool
-    if ! git -C "$FLAKE" -c core.editor=true rebase --continue; then
-      echo "snow: rebase unfinished — resolve whats left, then: snow rebase --continue (or snow rebase --abort to undo)"
-      return 1
-    fi
-  fi
-  git -C "$FLAKE" push && echo "snow: in sync with remote"
-}
-
 cmd_update() {
   nix flake update --flake "$FLAKE"
   echo "snow: flake updated, rebuilding..."
@@ -169,15 +149,9 @@ cmd_update() {
 }
 
 cmd_install() {
-  local comment="" pkgs=() pkg
-  while [ $# -gt 0 ]; do
-    case "$1" in
-      --comment) comment=${2:-}; shift 2 ;;
-      *)         pkgs+=("$1"); shift ;;
-    esac
-  done
+  local pkgs=("$@") pkg
   if [ "${#pkgs[@]}" -eq 0 ]; then
-    echo "usage: snow -S <package> [<package> ...] [--comment \"text\"]"
+    echo "usage: snow -S <package> [<package> ...]"
     return 1
   fi
 
@@ -194,13 +168,10 @@ cmd_install() {
   local bak
   bak=$(mktemp)
   cp "$PKGFILE" "$bak"
-  awk -v pkgs="${toadd[*]}" -v com="$comment" '
+  awk -v pkgs="${toadd[*]}" '
     /^  \];/ && !done {
       n = split(pkgs, arr, " ")
-      for (j = 1; j <= n; j++) {
-        if (com != "") print "    # " com
-        print "    " arr[j]
-      }
+      for (j = 1; j <= n; j++) print "    " arr[j]
       done = 1
     }
     { print }
@@ -238,23 +209,7 @@ cmd_remove() {
   local bak
   bak=$(mktemp)
   cp "$PKGFILE" "$bak"
-  # drop each package line, plus the comment line right above it
-  awk -v pkgs="${todel[*]}" '
-    BEGIN {
-      n = split(pkgs, arr, " ")
-      for (j = 1; j <= n; j++) want["    " arr[j]] = 1
-    }
-    { lines[NR] = $0 }
-    END {
-      for (i = 1; i <= NR; i++) {
-        if (lines[i] in want) {
-          if (i > 1 && lines[i-1] ~ /^    #/) skip[i-1] = 1
-          skip[i] = 1
-        }
-      }
-      for (i = 1; i <= NR; i++) if (!(i in skip)) print lines[i]
-    }
-  ' "$bak" > "$PKGFILE"
+  grep -vFx -f <(printf '    %s\n' "${todel[@]}") "$bak" > "$PKGFILE"
 
   echo "snow: removed ${todel[*]}, rebuilding..."
   if rebuild; then
@@ -274,7 +229,6 @@ cmd=${1:-help}
 [ $# -gt 0 ] && shift
 case "$cmd" in
   help|--help|-h) cmd_help ;;
-  test)           rebuild test ;;   # no boot entry: a broken config can't stick, reboot = undo
   rebuild)        rebuild && commit_features ;;
   -Ss)            nh search "$@" ;;
   -S)             cmd_install "$@" ;;
@@ -283,6 +237,5 @@ case "$cmd" in
   edit)           cmd_edit "$@" ;;
   features)       cmd_features ;;
   toggle)         cmd_toggle "$@" ;;
-  sync)           cmd_sync ;;
   *)              git -C "$FLAKE" "$cmd" "$@" ;;
 esac

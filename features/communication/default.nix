@@ -245,7 +245,7 @@ let
   # communication's saved position to its compositor so the greeter shows it.
   # Position = order ly reads the sessions dir in (unsorted readdir, same as
   # `ls -U`), shifted by one when ly's "shell" entry is on (it's listed first).
-  # xinitrc is hidden in modules/ly.nix, so nothing else comes before.
+  # xinitrc is hidden in configuration.nix, so nothing else comes before.
   lyShellOffset = if (config.services.displayManager.ly.settings.shell or true) then 1 else 0;
   lyPinSession = pkgs.writeShellScript "ly-pin-communication" ''
     export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.gnugrep pkgs.gnused ]}

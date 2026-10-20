@@ -1,11 +1,11 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   # Note: git, fastfetch, kitty and steam are NOT here — they're installed by
-  # programs.git (modules/repo.nix), programs.fastfetch/kitty (home/shell/) and
-  # programs.steam (modules/gaming.nix).
+  # programs.git (configuration.nix), programs.fastfetch/kitty (home/shell/) and
+  # programs.steam (configuration.nix).
   home.packages = with pkgs; [
-    # nh powers `snow -Ss` (package search)
+    #nh is needed for snow search to search the packages properly
     nh
     fd
     ripgrep
