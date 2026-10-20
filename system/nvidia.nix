@@ -22,14 +22,4 @@
       nvidiaBusId = "PCI:1:0:0";
     };
   };
-
-  # Prebuilt CUDA binaries. cache.nixos.org does not have unfree CUDA packages,
-  # so without this ollama-cuda compiles from source (hours). This is the
-  # official NixOS CUDA cache (the old cuda-maintainers.cachix.org is gone).
-  nix.settings = {
-    extra-substituters = [ "https://cache.nixos-cuda.org" ];
-    extra-trusted-public-keys = [
-      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
-    ];
-  };
 }
