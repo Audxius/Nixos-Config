@@ -9,6 +9,7 @@
       # Include the results of the hardware scan.
       ./hardware-configuration.nix
       ./wireguard.nix
+      ./mullvad-tailscale.nix
       ./nvidia.nix
       # Home manager
       inputs.home-manager.nixosModules.home-manager
