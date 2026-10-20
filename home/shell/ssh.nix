@@ -24,11 +24,16 @@ let
         # shellcheck source=/dev/null
         . "$1"
         mkdir -p "$2"
-        for var in $(compgen -v SSH_KEY_); do
+        for var in ''${!SSH_KEY_@}; do
           file="$2/''${var#SSH_KEY_}"
           printf '%s\n' "''${!var}" > "$file"
-          ssh-keygen -y -f "$file" > "$file.pub"
-          echo "wrote $file"
+          # The .pub can only be made without a passphrase; ssh doesn't need it
+          if ssh-keygen -y -P "" -f "$file" > "$file.pub" 2>/dev/null; then
+            echo "wrote $file"
+          else
+            rm -f "$file.pub"
+            echo "wrote $file (passphrase-protected, so no .pub)"
+          fi
         done
       )
       write /etc/nixos/.env "$HOME/.ssh"
