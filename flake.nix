@@ -1,5 +1,5 @@
 {
-  description = "All my bs";
+  description = "NixOS config for wither (audxius)";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
@@ -40,12 +40,6 @@
       url = "github:Diolinux/PhotoGIMP";
       flake = false;
     };
-
-    # Dots for caelestia shell.
-    caelestia-shell = {
-      url = "github:caelestia-dots/shell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs = { self, nixpkgs, ... }@inputs:
@@ -55,20 +49,15 @@
 
     inherit (nixpkgs.lib) optional;
   in {
-    packages.x86_64-linux.hello = nixpkgs.legacyPackages.x86_64-linux.hello;
-    packages.x86_64-linux.default = self.packages.x86_64-linux.hello;
-
     nixosConfigurations.wither = nixpkgs.lib.nixosSystem {
       specialArgs = { inherit inputs features; };
       modules = [
-        ./configuration.nix
+        ./hosts/wither
       ]
-      ++ optional features.hyprland      ./hyprland
-      # caelestia is a Hyprland shell — skipped while hyprland is off.
-      ++ optional (features.hyprland && features.caelestia) ./caelestia
-      ++ optional features.communication ./communication
-      ++ optional features.niri          ./niri
-      ++ optional features.noctalia ./noctalia;
+      ++ optional features.hyprland      ./features/hyprland
+      ++ optional features.communication ./features/communication
+      ++ optional features.niri          ./features/niri
+      ++ optional features.noctalia ./features/noctalia;
     };
   };
 }

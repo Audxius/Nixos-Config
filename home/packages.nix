@@ -1,10 +1,11 @@
 { inputs, pkgs, ... }:
 
 {
-  # Note: git, fastfetch, and kitty are NOT here — they're already installed
-  # by programs.git/fastfetch/kitty.enable in the other modules.
+  # Note: git, fastfetch, kitty and steam are NOT here — they're installed by
+  # programs.git (modules/repo.nix), programs.fastfetch/kitty (home/shell/) and
+  # programs.steam (modules/gaming.nix).
   home.packages = with pkgs; [
-    #nh is needed for snow search to search the packages properly
+    # nh powers `snow -Ss` (package search)
     nh
     fd
     ripgrep
@@ -27,7 +28,6 @@
     krita
     dotnet-sdk_10
     aseprite
-    steam
     inkscape
     modrinth-app
     retroarch-full

@@ -1,0 +1,56 @@
+{ pkgs, ... }:
+
+{
+  programs.zsh = {
+    enable = true;
+
+    # the fish stuff
+    autosuggestion = {
+      enable = true;
+      highlight = "fg=#8a8a8a";
+    };
+    setOptions = [ "INTERACTIVE_COMMENTS" ];
+    syntaxHighlighting = {
+      enable = true;  # valid commands green, typos red
+      styles.comment = "fg=#8a8a8a"; 
+    };
+    enableCompletion = true;
+    historySubstringSearch.enable = true;  # up-arrow filters by what you typed
+    autocd = true;                     # type a dir name, cd into it
+
+    history = {
+      size = 50000;
+      ignoreDups = true;
+      ignoreSpace = true;              # commands starting with space skip history
+      share = true;                    # all terminals share one history
+    };
+
+    initContent = ''
+      # fish-like completion behavior: case-insensitive + arrow-key menu
+      zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+      zstyle ':completion:*' menu select
+
+      # lets zsh use the bash-style completion below (compgen/complete)
+      autoload -Uz bashcompinit && bashcompinit
+
+      nvim() {
+        for f in "$@"; do
+          if [ -e "$f" ] && [ ! -w "$f" ]; then
+            sudo -E nvim "$@"
+            return
+          fi
+        done
+        command nvim "$@"
+      }
+
+      # tab completion for snow (the command itself is pkgs/snow)
+      source ${pkgs.snow}/share/bash-completion/completions/snow
+        '';
+  };
+
+  # clean prompt: no audxius@wither, just dir + git branch (+ ssh host when remote)
+  programs.starship.enable = true;
+
+  # Ctrl+R fuzzy history search, Ctrl+T fuzzy file finder
+  programs.fzf.enable = true;
+}
