@@ -41,6 +41,8 @@
       # are ~6000 tokens of descriptions sent with every message, too much for
       # a small model.
       DEFAULT_MODEL_METADATA = builtins.toJSON {
+        # Both needed: the chat only switches on what the model is marked capable of
+        capabilities = { web_search = true; builtin_tools = true; };
         defaultFeatureIds = [ "web_search" ];
         builtinTools = {
           web_search = true;
