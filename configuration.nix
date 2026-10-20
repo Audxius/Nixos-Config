@@ -6,6 +6,7 @@
     ./hardware-configuration.nix
     ./system/nvidia.nix
     ./system/mullvad-tailscale.nix
+    ./system/ai.nix
     # Home manager
     inputs.home-manager.nixosModules.home-manager
   ];

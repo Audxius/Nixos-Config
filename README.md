@@ -28,7 +28,8 @@ features.nix                 on/off switches
 configuration.nix            the system
 hardware-configuration.nix   hardware scan
 system/                      parts of the system config:
-  nvidia.nix                   Intel + RTX 3050, CUDA cache, ollama
+  nvidia.nix                   Intel + RTX 3050, CUDA cache
+  ai.nix                       ollama + Open WebUI (http://localhost:8080)
   mullvad-tailscale.nix        Tailscale through Mullvad
 home/                        user config; packages.nix is what snow -S/-R edits
 features/                    niri, noctalia, communication

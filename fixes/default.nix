@@ -40,6 +40,19 @@ final: prev: {
     patches = (old.patches or [ ]) ++ [ ./noctalia-qt6.12-ncolor.patch ];
   });
 
+  # open-webui — the chat frontend for ollama (system/ai.nix).
+  #
+  # Why:   nixpkgs' package hands "--set FRONTEND_BUILD_DIR <path>" to its
+  #        launcher wrapper as one argument instead of three, which current
+  #        nixpkgs build tooling rejects, so it doesn't build.
+  # Fix:   split that one string into its three arguments.
+  # Remove when nixpkgs fixes it: `nix eval --json nixpkgs#open-webui.makeWrapperArgs`
+  #        lists "--set", "FRONTEND_BUILD_DIR" and the path as separate items.
+  #        (It's unfree, so Hydra doesn't build it and can't tell you.)
+  open-webui = prev.open-webui.overrideAttrs (old: {
+    makeWrapperArgs = builtins.concatMap (prev.lib.splitString " ") old.makeWrapperArgs;
+  });
+
   # godot — the Godot game engine.
   #
   # Why:   Godot 4.7 needs two parts of the harfbuzz text library (raster and

@@ -32,10 +32,4 @@
       "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
     ];
   };
-
-  # Local LLMs on the 3050. CUDA workloads use the dGPU directly, no wrapper needed.
-  services.ollama = {
-    enable = true;
-    package = pkgs.ollama-cuda;
-  };
 }
