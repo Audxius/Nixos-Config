@@ -1,7 +1,7 @@
 # features/noctalia/home.nix — home-manager side of the Noctalia feature.
 #
 # Imported only when `noctalia = true` in features.nix.
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   noctalia = "${pkgs.noctalia-shell}/bin/noctalia-shell";
@@ -27,6 +27,10 @@ in
     };
     Service = {
       ExecStart = noctalia;
+      # As a systemd service it doesn't get niri's QT_QPA_PLATFORMTHEME, so Qt
+      # falls back to hicolor and launcher entries (Airplane Mode & other
+      # settings, some apps) show the missing-icon placeholder.
+      Environment = [ "QS_ICON_THEME=${config.gtk.iconTheme.name}" ];
       Restart = "on-failure";
     };
     Install.WantedBy = [ "niri.service" ];
