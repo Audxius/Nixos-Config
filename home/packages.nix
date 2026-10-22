@@ -1,12 +1,10 @@
 { pkgs, ... }:
 
 {
-  # Note: git, fastfetch, kitty and steam are NOT here — they're installed by
-  # programs.git (configuration.nix), programs.fastfetch/kitty (home/shell/) and
-  # programs.steam (configuration.nix).
+  # Note: git, fastfetch, kitty, steam and nh are NOT here — they're installed by
+  # programs.git (configuration.nix), programs.fastfetch/kitty (home/shell/),
+  # programs.steam and programs.nh (configuration.nix).
   home.packages = with pkgs; [
-    #nh is needed for snow search to search the packages properly
-    nh
     fd
     ripgrep
     neovim

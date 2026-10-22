@@ -90,6 +90,9 @@
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  # systemd in the initrd: early boot runs in parallel instead of a shell script
+  boot.initrd.systemd.enable = true;
+
   # With system/nvidia.nix off, keep nouveau off the RTX 3050 too, so the
   # Intel iGPU is the only GPU anything sees.
   boot.blacklistedKernelModules = [ "nouveau" ];
@@ -105,11 +108,9 @@
   # Boot straight in; hold Space during boot to get the menu
   boot.loader.timeout = 0;
 
-  # Compress with zstd (the Nix store shrinks a lot) and skip access-time
-  # writes. Applies to new writes only; existing files need a one-off
-  # `btrfs filesystem defragment -r -czstd` on a writable mount of each subvol.
+  # Don't write a timestamp on every file read (fewer SSD writes)
   fileSystems = lib.genAttrs [ "/" "/home" "/nix" ] (_: {
-    options = [ "compress=zstd" "noatime" ];
+    options = [ "noatime" ];
   });
 
   # Clean temp on boot
@@ -138,11 +139,15 @@
     };
   };
 
-  # keep 2 weeks of rollback, collect garbage weekly
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 14d";
+  # Weekly cleanup: keep only the last 10 generations (system, home-manager and
+  # user profiles), then collect garbage. Matches the 10 boot menu entries.
+  programs.nh = {
+    enable = true;
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = "--keep 10";
+    };
   };
 
   # dedupe identical store files via hardlinks
@@ -156,6 +161,8 @@
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nix.settings.warn-dirty = false;
+  # 256 MB instead of 1 MB: no "download buffer is full" stalls on big updates
+  nix.settings.download-buffer-size = 268435456;
 
   # cache.nixos.org never builds unfree packages, so things like modrinth-app
   # used to compile from source on every update. nix-community's cache has them
@@ -264,6 +271,22 @@
   zramSwap = {
     enable = true;
     memoryPercent = 100;   # zram device sized at 100% of RAM
+  };
+  # zram is compressed RAM, far faster than disk: swap to it eagerly, and one
+  # page at a time (readahead only helps real disks)
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 180;
+    "vm.page-cluster" = 0;
+  };
+
+  # Cap the systemd journal (it had grown past 1 GB)
+  services.journald.settings.Journal.SystemMaxUse = "250M";
+
+  # sched_ext scheduler tuned for interactive use: keeps the desktop smooth
+  # under load. Off with `enable = false` if anything feels worse.
+  services.scx = {
+    enable = true;
+    scheduler = "scx_lavd";
   };
 
   # Enable sound with pipewire.
