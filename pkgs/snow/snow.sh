@@ -11,6 +11,8 @@ FLAKE=${SNOW_FLAKE:-/etc/nixos}
 HOST=${SNOW_HOST:-$(hostname)}
 PKGFILE=$FLAKE/home/packages.nix
 FEATFILE=$FLAKE/features.nix
+# Lenovo conservation mode (ideapad_acpi): 1 = stop charging at ~80%
+CONSERVATION=$(echo /sys/bus/platform/drivers/ideapad_acpi/*/conservation_mode)
 
 rebuild() {
   sudo nixos-rebuild switch --flake "$FLAKE#$HOST"
@@ -44,6 +46,8 @@ snow - declarative nixos package manager (kinda)
                                              (snow rebuild / -S / -R / -Syu), which then commits + pushes it
   snow rebuild                               rebuild the system from /etc/nixos (+ commit pending toggles)
   snow edit <file>                           edit any config file, by name or path (tab completion works)
+  snow battery [full|save]                   show / set charging: full = charge to 100%, save = stop at ~80%
+                                             (back to save on every boot — configuration.nix)
   snow --help                                this
   snow <anything else>                       passed to git in /etc/nixos (status, log, push, ...)
 
@@ -128,6 +132,27 @@ cmd_edit() {
     esac
   fi
   "${EDITOR:-nvim}" "$target"
+}
+
+cmd_battery() {
+  if [ ! -e "$CONSERVATION" ]; then
+    echo "snow: no Lenovo conservation mode on this machine"
+    return 1
+  fi
+  local val
+  case "${1:-}" in
+    "")        if [ "$(cat "$CONSERVATION")" = 1 ]; then
+                 echo "snow: battery save (stops at ~80%) — full charge: snow battery full"
+               else
+                 echo "snow: battery full (charges to 100%) — back to ~80%: snow battery save"
+               fi
+               return 0 ;;
+    full|off)  val=0 ;;
+    save|on)   val=1 ;;
+    *)         echo "usage: snow battery [full|save]"; return 1 ;;
+  esac
+  echo "$val" | sudo tee "$CONSERVATION" > /dev/null || return 1
+  cmd_battery
 }
 
 cmd_update() {
@@ -237,5 +262,6 @@ case "$cmd" in
   edit)           cmd_edit "$@" ;;
   features)       cmd_features ;;
   toggle)         cmd_toggle "$@" ;;
+  battery)        cmd_battery "$@" ;;
   *)              git -C "$FLAKE" "$cmd" "$@" ;;
 esac

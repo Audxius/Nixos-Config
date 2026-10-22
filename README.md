@@ -15,6 +15,7 @@ user. Managed with `snow`.
 | `snow toggle <feature> [on\|off]` | switch a feature (applied on next rebuild) |
 | `snow rebuild` | rebuild |
 | `snow edit <file>` | edit a config file by name or path |
+| `snow battery [full\|save]` | show / set the charge limit (full = 100%, save = ~80%, the default on boot) |
 | `snow <git command>` | anything else runs as git in `/etc/nixos` |
 
 Changes rebuild the system and are committed + pushed only if the rebuild works;
