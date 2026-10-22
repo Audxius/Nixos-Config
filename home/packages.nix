@@ -20,7 +20,6 @@
     vlc
     yt-dlp
     ffmpeg
-    lutris
     brave-origin
     ente-auth
     trayscale
