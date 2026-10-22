@@ -71,4 +71,12 @@
     icons = "auto";
     git = true;
   };
+
+  # cat with syntax highlighting; "ansi" uses kitty's colours. -pp: no line
+  # numbers/header, no pager. When piped it prints plain text like cat.
+  programs.bat = {
+    enable = true;
+    config.theme = "ansi";
+  };
+  home.shellAliases.cat = "bat -pp";
 }
