@@ -56,4 +56,12 @@
 
   # `z fir` jumps to the most-used dir matching "fir", `zi` picks with fzf
   programs.zoxide.enable = true;
+
+  # A project's .envrc (`use flake`) loads its dev shell on cd and unloads it
+  # on leaving; nix-direnv caches it so it doesn't re-evaluate every time.
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+    silent = true;   # no "direnv: export +AR +AS ..." wall on every cd
+  };
 }
