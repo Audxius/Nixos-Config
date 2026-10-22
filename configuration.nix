@@ -254,6 +254,10 @@
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
+  # Electron/Chromium apps (Obsidian, VSCode, Discord, ...) run as native
+  # Wayland instead of blurry XWayland under niri's scaling
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+
   environment.systemPackages = with pkgs; [
     vim
     snow
