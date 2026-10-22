@@ -6,6 +6,8 @@
   # Rootful Docker: buildlab creates a user with your UID inside the container,
   # so the build files on the laptop end up owned by you
   virtualisation.docker.enable = true;
+  # Not started at boot: docker.socket starts it on the first `docker` command
+  virtualisation.docker.enableOnBoot = false;
   users.users.audxius.extraGroups = [ "docker" ];
 
   # Commits in Peplink repos use the work name and email (Gerrit rejects others);

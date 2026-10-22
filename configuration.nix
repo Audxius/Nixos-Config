@@ -94,9 +94,26 @@
   # Intel iGPU is the only GPU anything sees.
   boot.blacklistedKernelModules = [ "nouveau" ];
   hardware.graphics.enable = true;   # was set in system/nvidia.nix
+  # With no driver bound, the 3050 stays fully powered unless runtime PM is
+  # allowed on it — "auto" lets it drop to D3cold (saves battery and heat)
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x030000", ATTR{power/control}="auto"
+  '';
 
-  # don't list a hundred generations in the boot menu
+  # Don't list a hundred generations in the boot menu
   boot.loader.systemd-boot.configurationLimit = 10;
+  # Boot straight in; hold Space during boot to get the menu
+  boot.loader.timeout = 0;
+
+  # Compress with zstd (the Nix store shrinks a lot) and skip access-time
+  # writes. Applies to new writes only; existing files need a one-off
+  # `btrfs filesystem defragment -r -czstd` on a writable mount of each subvol.
+  fileSystems = lib.genAttrs [ "/" "/home" "/nix" ] (_: {
+    options = [ "compress=zstd" "noatime" ];
+  });
+
+  # Clean temp on boot
+  boot.tmp.cleanOnBoot = true;
 
   # enable bluetooth
   hardware.bluetooth = {
@@ -150,6 +167,19 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
+  # Nothing here needs the network up before login; this held boot ~6s
+  systemd.services.NetworkManager-wait-online.enable = false;
+
+  # Firmware/BIOS updates from LVFS (`fwupdmgr refresh && fwupdmgr update`)
+  services.fwupd.enable = true;
+  # Intel thermal management (keeps the CPU from hitting hard throttling)
+  services.thermald.enable = true;
+
+  # Lenovo conservation mode: stop charging at ~80% to slow battery wear while
+  # plugged in. `snow battery full` before a trip for a full charge.
+  systemd.tmpfiles.settings."10-battery-conservation" = {
+    "/sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode".w.argument = "1";
+  };
 
   # Set your time zone.
   time.timeZone = "Europe/Vilnius";
