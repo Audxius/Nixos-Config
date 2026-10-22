@@ -79,6 +79,8 @@
   programs.ssh.package = pkgs.openssh_hpn;
 
   programs.zsh.enable = true;   # registers zsh in /etc/shells
+  # NixOS's own handler needs channels; nix-index (home/shell/zsh.nix) replaces it
+  programs.command-not-found.enable = false;
   users.users.audxius.shell = pkgs.zsh;
 
   # Bootloader.

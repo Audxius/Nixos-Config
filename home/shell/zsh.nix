@@ -1,6 +1,8 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 {
+  imports = [ inputs.nix-index-database.homeModules.nix-index ];
+
   programs.zsh = {
     enable = true;
 
@@ -79,4 +81,9 @@
     config.theme = "ansi";
   };
   home.shellAliases.cat = "bat -pp";
+
+  # Unknown command -> "cowsay is in: nix-shell -p cowsay"; `, cowsay` runs it
+  # without installing. Database from the nix-index-database flake input.
+  programs.nix-index.enable = true;
+  programs.nix-index-database.comma.enable = true;
 }

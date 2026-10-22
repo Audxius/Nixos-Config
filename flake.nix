@@ -28,6 +28,12 @@
     };
     # For customizing nixcord
     nixcord.url = "github:FlameFlag/nixcord";
+    # Prebuilt weekly nix-index database: "command not found" says which
+    # package has it, and `, <cmd>` runs it without installing
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # To install photoshop like visual and shortcuts to gimp
     photogimp = {
       url = "github:Diolinux/PhotoGIMP";
