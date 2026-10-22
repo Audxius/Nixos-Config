@@ -14,7 +14,9 @@ let
     };";
 in
 {
-  home.packages = [ pkgs.noctalia-shell ];
+  # cliphist + wl-clipboard: clipboard history in the launcher
+  # (appLauncher.clipboardWatch*Command in settings.nix)
+  home.packages = [ pkgs.noctalia-shell pkgs.cliphist pkgs.wl-clipboard ];
 
   # Started by niri only, so it doesn't also launch in Plasma.
   systemd.user.services.noctalia = {
