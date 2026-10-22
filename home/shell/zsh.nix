@@ -64,4 +64,11 @@
     nix-direnv.enable = true;
     silent = true;   # no "direnv: export +AR +AS ..." wall on every cd
   };
+
+  # ls with icons + git status; also adds ll, la, lt (tree), lla
+  programs.eza = {
+    enable = true;
+    icons = "auto";
+    git = true;
+  };
 }
