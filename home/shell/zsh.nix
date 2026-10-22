@@ -51,7 +51,24 @@
   };
 
   # clean prompt: no audxius@wither, just dir + git branch (+ ssh host when remote)
-  programs.starship.enable = true;
+  programs.starship = {
+    enable = true;
+    settings = {
+      add_newline = false;   # no blank line between prompts
+      # dev shell (nix develop / direnv) as "❄ <name>"
+      nix_shell = {
+        symbol = "❄ ";
+        format = "via [$symbol$name]($style) ";
+      };
+      # exit code of the last command when it failed
+      status = {
+        disabled = false;
+        format = "[$symbol$status]($style) ";
+        symbol = "✗ ";
+      };
+      cmd_duration.min_time = 3000;   # show run time for commands over 3s
+    };
+  };
 
   # Ctrl+R fuzzy history search, Ctrl+T fuzzy file finder
   programs.fzf.enable = true;
