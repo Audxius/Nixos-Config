@@ -39,18 +39,4 @@ final: prev: {
   noctalia-shell = prev.noctalia-shell.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [ ./noctalia-qt6.12-ncolor.patch ];
   });
-
-  # godot — the Godot game engine.
-  #
-  # Why:   Godot 4.7 needs two parts of the harfbuzz text library (raster and
-  #        vector) that nixpkgs' harfbuzz doesn't include, so it no longer builds.
-  # Fix:   build Godot with its own bundled copy of harfbuzz instead (a standard
-  #        Godot build option). Side effect: Godot compiles on this machine after
-  #        each Godot update instead of being downloaded prebuilt.
-  # Remove when nixpkgs builds it again: the newest build on
-  #        https://hydra.nixos.org/job/nixpkgs/unstable/godot.x86_64-linux
-  #        is green and dated after 2026-10-17.
-  godot = prev.godot.overrideAttrs (old: {
-    sconsFlags = (old.sconsFlags or [ ]) ++ [ "builtin_harfbuzz=true" ];
-  });
 }
