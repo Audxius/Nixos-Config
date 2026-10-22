@@ -53,4 +53,7 @@
 
   # Ctrl+R fuzzy history search, Ctrl+T fuzzy file finder
   programs.fzf.enable = true;
+
+  # `z fir` jumps to the most-used dir matching "fir", `zi` picks with fzf
+  programs.zoxide.enable = true;
 }
