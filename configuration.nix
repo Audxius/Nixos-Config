@@ -4,7 +4,7 @@
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
-    ./system/nvidia.nix
+    # ./system/nvidia.nix   # off for now: its Vulkan driver crashes the Godot editor
     ./system/mullvad-tailscale.nix
     ./system/work.nix
     # Home manager
@@ -87,6 +87,11 @@
 
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  # With system/nvidia.nix off, keep nouveau off the RTX 3050 too, so the
+  # Intel iGPU is the only GPU anything sees.
+  boot.blacklistedKernelModules = [ "nouveau" ];
+  hardware.graphics.enable = true;   # was set in system/nvidia.nix
 
   # don't list a hundred generations in the boot menu
   boot.loader.systemd-boot.configurationLimit = 10;
