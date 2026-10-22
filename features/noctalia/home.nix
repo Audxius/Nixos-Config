@@ -39,6 +39,7 @@ in
   xdg.configFile."niri/noctalia.kdl".text = ''
     binds {
         XF86Launch7         hotkey-overlay-title="Open Launcher (tap Super)" { ${ipc "launcher toggle"} }
+        Mod+D               hotkey-overlay-title=null { ${ipc "launcher toggle"} }
         Mod+S               hotkey-overlay-title="Control Center" { ${ipc "controlCenter toggle"} }
         Mod+K               hotkey-overlay-title="Power Menu" { ${ipc "sessionMenu toggle"} }
         Mod+H               hotkey-overlay-title="Noctalia Settings" { ${ipc "settings toggle"} }

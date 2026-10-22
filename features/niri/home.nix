@@ -16,10 +16,6 @@ let
   tilingRules = "${config.xdg.stateHome}/niri/tiling.kdl";
 in
 {
-  home.packages = [
-    pkgs.fuzzel
-  ];
-
   xdg.configFile."niri/config.kdl".text = lib.mkMerge [
     (builtins.readFile ./config.kdl)
 

@@ -371,7 +371,6 @@ binds {
     Mod+Q repeat=false hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
     Mod+E repeat=false hotkey-overlay-title="Open File Manager: dolphin" { spawn "dolphin"; }
     Mod+W repeat=false hotkey-overlay-title="Open Browser: zen" { spawn "zen-beta"; }
-    Mod+D repeat=false hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     // Overridden by noctalia/home.nix (noctalia lock screen).
     Super+Alt+L hotkey-overlay-title=null { spawn "swaylock"; }
 
