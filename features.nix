@@ -9,5 +9,4 @@
   communication = true;  # "phone mode" user (runs on niri)
   noctalia = true;       # Noctalia desktop shell (bar, launcher, notifications)
   niri = true;           # niri scrolling compositor
-  lxqt = true;           # LXQt on labwc, lightest full desktop
 }
