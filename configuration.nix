@@ -330,5 +330,10 @@
     kmail
   ];
 
+  # plasma6 turns this on by default: kmail/kontact/merkuro plus Akonadi,
+  # which spins up a private MariaDB and ~15 agents at login. Excluding
+  # kmail above isn't enough — this pulls it back in.
+  programs.kde-pim.enable = false;
+
   system.stateVersion = "25.05";
 }

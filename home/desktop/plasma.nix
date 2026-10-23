@@ -37,6 +37,10 @@
       "Window Minimize" = "Meta+Z";
     };
 
+    # No Baloo file indexer (memory + disk churn); Dolphin/KRunner still
+    # search by filename, just not file contents
+    configFile.baloofilerc."Basic Settings"."Indexing-Enabled" = false;
+
     # Added this back from ente auth
     configFile.kwalletrc = {
       Wallet.Enabled = true;
