@@ -9,4 +9,5 @@
   communication = true;  # "phone mode" user (runs on niri)
   noctalia = true;       # Noctalia desktop shell (bar, launcher, notifications)
   niri = true;           # niri scrolling compositor
+  sway = true;           # lean sway session, lowest idle RAM
 }
