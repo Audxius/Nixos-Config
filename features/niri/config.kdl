@@ -371,7 +371,7 @@ binds {
     Mod+Q repeat=false hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
     Mod+E repeat=false hotkey-overlay-title="Open File Manager: dolphin" { spawn "dolphin"; }
     Mod+W repeat=false hotkey-overlay-title="Open Browser: zen" { spawn "zen-beta"; }
-    // Overridden by noctalia/home.nix (noctalia lock screen).
+    // Overridden by noctalia/default.nix (noctalia lock screen).
     Super+Alt+L hotkey-overlay-title=null { spawn "swaylock"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
@@ -413,12 +413,12 @@ binds {
     Mod+Down  { focus-window-or-workspace-down; }
     Mod+Up    { focus-window-or-workspace-up; }
     Mod+Right { focus-column-right; }
-    // Mod+H opens noctalia settings (noctalia/home.nix); use Mod+Left.
+    // Mod+H opens noctalia settings (noctalia/default.nix); use Mod+Left.
     // Mod+H     { focus-column-left; }
     Mod+J     { focus-window-down; }
-    // Mod+K opens the power menu (noctalia/home.nix); use Mod+Up.
+    // Mod+K opens the power menu (noctalia/default.nix); use Mod+Up.
     // Mod+K     { focus-window-up; }
-    // Mod+L locks the screen (noctalia/home.nix); use Mod+Right.
+    // Mod+L locks the screen (noctalia/default.nix); use Mod+Right.
     // Mod+L     { focus-column-right; }
 
     Mod+Ctrl+Left  { move-column-left; }
@@ -660,4 +660,19 @@ binds {
     // Powers off the monitors. To turn them back on, do any input like
     // moving the mouse or pressing any other key.
     Mod+Shift+P { power-off-monitors; }
+}
+
+// Qt only loads KDE's platform theme with XDG_CURRENT_DESKTOP=KDE, so set it
+// here or Dolphin & co. ignore kdeglobals and come up light.
+environment {
+    QT_QPA_PLATFORMTHEME "kde"
+}
+
+// Godot's dialogs share the editor's app-id: float everything except the
+// editor and project manager main windows.
+window-rule {
+    match app-id=r#"^org\.godotengine\."#
+    exclude title="Godot Engine"
+    exclude title="^$"
+    open-floating true
 }

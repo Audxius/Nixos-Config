@@ -1,6 +1,6 @@
 # noctalia/settings.nix — Noctalia 5 shell settings, as a plain attrset.
 #
-# Imported by ./home.nix, which turns it into ~/.config/noctalia/config.toml.
+# Imported by ./default.nix, which turns it into ~/.config/noctalia/config.toml.
 # Only values that differ from Noctalia's defaults are listed; the full set
 # with comments is in the package source's example.toml, or run
 # `noctalia config export full`. Changes made in the settings GUI go to
@@ -14,7 +14,7 @@
     avatar_path = "/home/audxius/.face";
     time_format = "{:%-I:%M %p}";
     clipboard_auto_paste = "off";
-    # Noctalia runs as a user unit (./home.nix); this keeps apps it launched
+    # Noctalia runs as a user unit (./default.nix); this keeps apps it launched
     # alive when that unit restarts.
     launch_apps_as_systemd_services = true;
     panel.control_center_placement = "attached";

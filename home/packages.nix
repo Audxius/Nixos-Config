@@ -1,9 +1,6 @@
 { pkgs, ... }:
 
 {
-  # Note: git, fastfetch, kitty, steam and nh are NOT here — they're installed by
-  # programs.git (configuration.nix), programs.fastfetch/kitty (home/shell/),
-  # programs.steam and programs.nh (configuration.nix).
   home.packages = with pkgs; [
     fd
     ripgrep
@@ -31,5 +28,6 @@
     vscode
     wl-mirror
     blockbench
+    godot
   ];
 }
