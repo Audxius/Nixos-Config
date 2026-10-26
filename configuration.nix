@@ -7,6 +7,7 @@
     # ./system/nvidia.nix   # off for now: its Vulkan driver crashes the Godot editor
     ./system/mullvad-tailscale.nix
     ./system/work.nix
+    ./system/aero.nix
     # Home manager
     inputs.home-manager.nixosModules.home-manager
   ];
@@ -89,9 +90,6 @@
 
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
-
-  # systemd in the initrd: early boot runs in parallel instead of a shell script
-  boot.initrd.systemd.enable = true;
 
   # With system/nvidia.nix off, keep nouveau off the RTX 3050 too, so the
   # Intel iGPU is the only GPU anything sees.
@@ -200,17 +198,20 @@
     ly.kwallet.enable = true;
   };
 
-  # Enable the KDE Plasma Desktop Environment.
+  # Enable the KDE Plasma Desktop Environment. The default session is the
+  # Aero one, set in ./system/aero.nix.
   services.desktopManager.plasma6.enable = true;
-  # …and stays the default session (niri tries to set its own).
-  services.displayManager.defaultSession = lib.mkForce "plasma";
+  # KDE's push-notification relay (NeoChat/Tokodon) hangs off
+  # graphical-session.target, so it also ran under niri. Plasma only.
+  systemd.user.services.kunifiedpush-distributor.unitConfig.ConditionEnvironment =
+    "XDG_CURRENT_DESKTOP=KDE";
 
   services.tailscale = {
     enable = true;
     extraSetFlags = [ "--operator=audxius" ];
   };
 
-  # Runs mullvad-daemon; the CLI (and Noctalia's mullvad plugin) talk to it.
+  # Runs mullvad-daemon; the CLI and GUI talk to it.
   # ./system/mullvad-tailscale.nix lets Tailscale through while it's connected.
   services.mullvad-vpn.enable = true;
 
@@ -220,13 +221,16 @@
       save = true;   # remembers the last user, and the last session per user
 
       # --- session list ---
-      # Only Plasma (Wayland) plus niri when it's enabled.
-      # Hides every X11 session (Plasma X11 etc),
+      # Aero (./system/aero.nix), plain Plasma as a fallback, plus niri
+      # when it's enabled. Hides every X11 session (Plasma X11 etc),
       # and ly's built-in xinitrc entry. The "shell" entry stays.
       waylandsessions = let
         dir = "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
       in "${pkgs.linkFarm "ly-wayland-sessions" (
-        [ { name = "plasma.desktop"; path = "${dir}/plasma.desktop"; } ]
+        [
+          { name = "aerothemeplasma.desktop"; path = "${dir}/aerothemeplasma.desktop"; }
+          { name = "plasma.desktop"; path = "${dir}/plasma.desktop"; }
+        ]
         ++ lib.optional config.programs.niri.enable
           { name = "niri.desktop"; path = "${dir}/niri.desktop"; }
       )}";

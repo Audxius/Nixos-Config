@@ -7,7 +7,6 @@
   home.packages = with pkgs; [
     fd
     ripgrep
-    neovim
     meld
     zed-editor
     zellij

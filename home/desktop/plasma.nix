@@ -17,24 +17,113 @@
       appearance.wallpaper = ../../wallpapers/city.jpg;
     };
 
-    workspace = {
-      lookAndFeel = "org.kde.breezedark.desktop";
-      # theme = "oxygen";
-      wallpaper = ../../wallpapers/tower.jpg;
-    };
-    # Launch terminal
-    shortcuts.plasmashell."manage activities" = "none";
-    hotkeys.commands."launch-terminal" = {
-      name = "Launch terminal";
-      key = "Meta+Q";
-      command = "kitty";
-    };
+    # Colors, styles, fonts etc. are in ./theme.nix
 
-    # Shorctuts for the top right bar functionality
+    # The wallpaper is picked in Plasma, not set here: plasma-manager
+    # re-applies its wallpaper whenever any of its desktop scripts change,
+    # which (with the store path changing every rebuild) undid the choice
+    # on every rebuild. ../../wallpapers just shows up in the picker
+    # (field.jpg: "Green Field Blue Sky Clouds" by Sjgdzn, CC BY-SA 4.0,
+    # Wikimedia Commons).
+    # ---- Shortcuts: same keys as niri (features/niri/config.kdl) ----
+    # Columns map to plain windows: "focus column" = switch window,
+    # "move column" = tile the window to that side. Workspaces = desktops.
+
+    kwin.virtualDesktops = { number = 5; rows = 1; };
+
+    hotkeys.commands = {
+      "launch-terminal" = {
+        name = "Launch terminal";
+        keys = [ "Meta+Q" "Meta+T" ];
+        command = "kitty";
+      };
+      "launch-browser" = {
+        name = "Launch browser";
+        key = "Meta+W";
+        command = "zen-beta";
+      };
+    };
+    # Dolphin already sits on Meta+E
+
+    shortcuts.plasmashell = {
+      "manage activities" = "none";
+      # Does nothing with the Aero start menu; a Super tap opens it via its
+      # own shortcut (./theme.nix)
+      "activate application launcher" = "none";
+    } # Meta+1..9 are desktops, not taskbar entries
+    // builtins.listToAttrs (map (n: {
+      name = "activate task manager entry ${toString n}";
+      value = "none";
+    }) (builtins.genList (i: i + 1) 9));
+
     shortcuts.kwin = {
       "Window Close" = [ "Meta+C" "Alt+F4" ];
-      "Window Maximize" = "Meta+X";   # toggles: maximize <-> restore
+      "Window Maximize" = [ "Meta+X" "Meta+M" "Meta+Shift+F" ]; # toggles
       "Window Minimize" = "Meta+Z";
+      "Window Fullscreen" = "Meta+F";
+      "Overview" = "Meta+O";
+
+      # focus-column / focus-window
+      "Switch Window Left" = "Meta+Left";
+      "Switch Window Right" = "Meta+Right";
+      "Switch Window Up" = "Meta+Up";
+      "Switch Window Down" = [ "Meta+Down" "Meta+J" ];
+
+      # move-column / move-window
+      "Window Quick Tile Left" = [ "Meta+Ctrl+Left" "Meta+Ctrl+H" ];
+      "Window Quick Tile Right" = [ "Meta+Ctrl+Right" "Meta+Ctrl+L" ];
+      "Window Quick Tile Top" = [ "Meta+Ctrl+Up" "Meta+Ctrl+K" ];
+      "Window Quick Tile Bottom" = [ "Meta+Ctrl+Down" "Meta+Ctrl+J" ];
+
+      # focus-monitor / move-column-to-monitor
+      "Switch to Screen to the Left" = [ "Meta+Shift+Left" "Meta+Shift+H" ];
+      "Switch to Screen to the Right" = [ "Meta+Shift+Right" "Meta+Shift+L" ];
+      "Switch to Screen Above" = [ "Meta+Shift+Up" "Meta+Shift+K" ];
+      "Switch to Screen Below" = [ "Meta+Shift+Down" "Meta+Shift+J" ];
+      "Window One Screen to the Left" = [ "Meta+Shift+Ctrl+Left" "Meta+Shift+Ctrl+H" ];
+      "Window One Screen to the Right" = [ "Meta+Shift+Ctrl+Right" "Meta+Shift+Ctrl+L" ];
+      "Window One Screen Up" = [ "Meta+Shift+Ctrl+Up" "Meta+Shift+Ctrl+K" ];
+      "Window One Screen Down" = [ "Meta+Shift+Ctrl+Down" "Meta+Shift+Ctrl+J" ];
+
+      # focus-workspace-down/up, move-column-to-workspace-down/up
+      "Switch to Next Desktop" = [ "Meta+PgDown" "Meta+U" ];
+      "Switch to Previous Desktop" = [ "Meta+PgUp" "Meta+I" ];
+      "Window to Next Desktop" = [ "Meta+Ctrl+PgDown" "Meta+Ctrl+U" ];
+      "Window to Previous Desktop" = [ "Meta+Ctrl+PgUp" "Meta+Ctrl+I" ];
+
+      # KDE defaults that sat on the keys above
+      "Window to Next Screen" = "none";
+      "Window to Previous Screen" = "none";
+      "Switch One Desktop to the Left" = "none";
+      "Switch One Desktop to the Right" = "none";
+      "Switch One Desktop Up" = "none";
+      "Switch One Desktop Down" = "none";
+      "Window One Desktop to the Left" = "none";
+      "Window One Desktop to the Right" = "none";
+      "Window One Desktop Up" = "none";
+      "Window One Desktop Down" = "none";
+    }
+    # focus-workspace N, move-column-to-workspace N, move-window-to-workspace N
+    // builtins.listToAttrs (builtins.concatMap (n: let k = toString n; in [
+      { name = "Switch to Desktop ${k}"; value = "Meta+${k}"; }
+      { name = "Window to Desktop ${k}"; value = [ "Meta+Ctrl+${k}" "Meta+Shift+${k}" ]; }
+    ]) (builtins.genList (i: i + 1) 9));
+
+    shortcuts.ksmserver = {
+      "Lock Session" = [ "Meta+L" "Meta+Alt+L" "Screensaver" ];
+      "Log Out" = [ "Ctrl+Alt+Del" "Meta+Shift+E" ];
+    };
+    shortcuts.org_kde_powerdevil."Turn Off Screen" = "Meta+Shift+P";
+
+    shortcuts."services/org.kde.krunner.desktop"._launch =
+      [ "Alt+Space" "Alt+F2" "Search" ];
+
+    # Print = region, Ctrl+Print = screen, Alt+Print = window (like niri)
+    spectacle.shortcuts = {
+      captureRectangularRegion = [ "Print" "Meta+Shift+S" ];
+      captureCurrentMonitor = "Ctrl+Print";
+      captureActiveWindow = "Alt+Print";
+      launch = "none";
     };
 
     # No Baloo file indexer (memory + disk churn); Dolphin/KRunner still
@@ -67,55 +156,14 @@
       }
     ];
 
-    # Taskbar configuration
-    panels = [
-      {
-        location = "bottom";
-        height = 44;
-        floating = false;
-        hiding = "none";
-        widgets = [
-          {
-            kickoff = {
-              icon = "nix-snowflake-white";
-            };
-          }
-          {
-            iconTasks = {
-              launchers = [
-                "applications:org.kde.dolphin.desktop"
-                "applications:discord.desktop"
-                "applications:zen-beta.desktop"
-              ];
-            };
-          }
-          "org.kde.plasma.marginsseparator"
-          {
-            systemTray.items = {
-              shown = [
-                "org.kde.plasma.clipboard"
-                "org.kde.plasma.volume"
-                "org.kde.plasma.brightness"
-                "org.kde.plasma.keyboardlayout"
-                "org.kde.plasma.networkmanagement"
-              ];
-              configs.battery.showPercentage = true;
-            };
-          }
-          {
-            digitalClock = {
-              time.format = "12h";
-              date = {
-                enable = true;
-                format = "isoDate"; # → 2026-07-05
-                position = "belowTime";
-              };
-              calendar.firstDayOfWeek = "monday";
-            };
-          }
-          "org.kde.plasma.showdesktop"
-        ];
-      }
-    ];
+    # No panels here: the Aero session builds its own Win7 taskbar (start
+    # orb, task bar, tray, clock, show-desktop) on first login, and
+    # plasma-manager's panel script would replace it with a plain one.
+  };
+
+  # The repo's wallpapers, listed in Plasma's wallpaper picker
+  xdg.dataFile."wallpapers/wither" = {
+    source = ../../wallpapers;
+    recursive = true; # a real folder, so the picker scans into it
   };
 }

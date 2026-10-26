@@ -13,6 +13,7 @@
     ./shell/kitty.nix
     ./apps/nixcord.nix
     ./desktop/plasma.nix
+    ./desktop/theme.nix
     ./apps/zen-browser.nix
     ./shell/zsh.nix
     ./shell/zellij.nix
@@ -22,6 +23,8 @@
     ./apps/buildlab.nix
     ./apps/gimp.nix
     ./apps/godot.nix
+    ./apps/neovim.nix
+    ./desktop/mime.nix
   ];
 
   home.username = "audxius";

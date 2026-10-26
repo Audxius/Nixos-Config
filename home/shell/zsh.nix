@@ -50,23 +50,65 @@
         '';
   };
 
-  # clean prompt: no audxius@wither, just dir + git branch (+ ssh host when remote)
+  # one-line powerline prompt: [user] > [dir] > [git branch + changes] >
+  # Tokyo Night (dark) colours; arrows need the Nerd Font.
   programs.starship = {
     enable = true;
     settings = {
-      add_newline = false;   # no blank line between prompts
-      # dev shell (nix develop / direnv) as "❄ <name>"
-      nix_shell = {
-        symbol = "❄ ";
-        format = "via [$symbol$name]($style) ";
+      add_newline = false;
+      # the git group only renders inside a repo; outside one, custom.nogit
+      # closes the dir block instead so there's never a dangling sliver
+      format = "$username[](fg:#3b4261 bg:#292e42)$directory\${custom.nogit}([](fg:#292e42 bg:#1f2335)$git_branch$git_status[](fg:#1f2335))$character";
+
+      username = {
+        show_always = true;
+        style_user = "bg:#3b4261 fg:#c0caf5 bold";
+        style_root = "bg:red fg:black bold";
+        format = "[ $user ]($style)";
       };
-      # exit code of the last command when it failed
-      status = {
-        disabled = false;
-        format = "[$symbol$status]($style) ";
-        symbol = "✗ ";
+
+      directory = {
+        style = "bg:#292e42 fg:#7aa2f7";
+        truncation_length = 100;   # full path (~ for home)
+        truncate_to_repo = false;
+        read_only = " ro";
+        read_only_style = "bg:#292e42 fg:#7aa2f7";
+        format = "[ $path$read_only ]($style)";
       };
-      cmd_duration.min_time = 3000;   # show run time for commands over 3s
+
+      custom.nogit = {
+        when = "! git rev-parse --is-inside-work-tree >/dev/null 2>&1";
+        shell = [ "sh" ];
+        format = "[](fg:#292e42)";
+      };
+
+      git_branch = {
+        symbol = " ";
+        style = "bg:#1f2335 fg:#9ece6a";
+        format = "[ $symbol$branch ]($style)";
+      };
+      # spelled out in amber after the branch, e.g. "2 changed 1 new ↑1"
+      git_status = {
+        style = "bg:#1f2335 fg:#e0af68";
+        conflicted = "\${count} conflict ";
+        staged = "\${count} staged ";
+        modified = "\${count} changed ";
+        renamed = "\${count} renamed ";
+        deleted = "\${count} deleted ";
+        untracked = "\${count} new ";
+        stashed = "\${count} stashed ";
+        ahead = "↑\${count} ";
+        behind = "↓\${count} ";
+        diverged = "↑\${ahead_count} ↓\${behind_count} ";
+        format = "([$all_status$ahead_behind]($style))";
+      };
+
+      # nothing when fine, red ✗ when the last command failed
+      character = {
+        success_symbol = " ";
+        error_symbol = " [✗](bold red) ";
+        vimcmd_symbol = " ";
+      };
     };
   };
 

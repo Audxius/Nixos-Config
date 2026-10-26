@@ -34,6 +34,11 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Windows 7 Aero look for Plasma (AeroThemePlasma), see system/aero.nix
+    aerothemeplasma-nix = {
+      url = "github:nyakase/aerothemeplasma-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # To install photoshop like visual and shortcuts to gimp
     photogimp = {
       url = "github:Diolinux/PhotoGIMP";
