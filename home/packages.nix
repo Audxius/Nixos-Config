@@ -28,7 +28,5 @@
     wl-mirror
     blockbench
     godot
-    protonplus
-    protontricks
   ];
 }
