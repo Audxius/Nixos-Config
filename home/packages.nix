@@ -29,6 +29,5 @@
     wl-mirror
     blockbench
     godot
-    wine64Packages.waylandFull
   ];
 }
