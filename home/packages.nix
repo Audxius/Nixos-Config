@@ -30,5 +30,6 @@
     blockbench
     godot
     winetricks
+    wineWow64Packages.stable
   ];
 }
