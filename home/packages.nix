@@ -29,5 +29,6 @@
     wl-mirror
     blockbench
     godot
+    winetricks
   ];
 }
