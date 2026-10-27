@@ -29,5 +29,6 @@
     blockbench
     godot
     bottles
+    gparted
   ];
 }
