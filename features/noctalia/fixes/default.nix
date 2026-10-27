@@ -1,0 +1,37 @@
+# Qt 6.12 fixes for Noctalia 4, applied to the pinned nixpkgs it comes from
+# (../default.nix). That nixpkgs had already moved to Qt 6.12 but not fixed
+# these two yet, and it never will now, so they stay.
+final: prev: {
+
+  # noctalia-qs — the engine Noctalia runs on (a fork of Quickshell).
+  #
+  # Why:   Qt 6.12 is stricter about some C++ code in it, so it no longer compiles
+  #        ("Meta Types must be fully defined"). Without this, Noctalia can't be
+  #        built at all and the rebuild fails.
+  # Fix:   upstream Quickshell's fix for exactly this (commit 5d5d4987), adapted to
+  #        Noctalia's fork.
+  # Remove when nixpkgs builds it again: the newest build on
+  #        https://hydra.nixos.org/job/nixpkgs/unstable/noctalia-qs.x86_64-linux
+  #        is green and dated after 2026-10-17.
+  noctalia-qs = prev.noctalia-qs.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./noctalia-qs-qt6.12.patch ];
+  });
+
+  # noctalia-shell — Noctalia itself (bar, dock, notifications, launcher).
+  #
+  # Why:   Qt 6.12 added a built-in `Color` with the same name as Noctalia's theme
+  #        palette, and Qt's wins. Every theme color comes back empty: white
+  #        notifications, see-through bar, black dock. It builds fine, so this is
+  #        only visible when you use it.
+  # Fix:   Noctalia's own patch that renames its palette to `NColor`
+  #        (github.com/noctalia-dev/noctalia/pull/4878 — written for Noctalia 4,
+  #        never released because upstream moved on to Noctalia 5).
+  #        Plugins installed from Noctalia's plugin manager (~/.config/noctalia/
+  #        plugins) need the same rename; updating a plugin undoes it.
+  # Remove when nixpkgs' noctalia-shell is newer than 4.7.7 (check with
+  #        `nix eval --raw nixpkgs#noctalia-shell.version`), or when moving to
+  #        Noctalia 5, which doesn't have this problem.
+  noctalia-shell = prev.noctalia-shell.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ./noctalia-qt6.12-ncolor.patch ];
+  });
+}

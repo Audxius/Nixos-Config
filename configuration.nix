@@ -4,7 +4,6 @@
   imports = [
     ./hardware-configuration.nix
     # ./system/nvidia.nix   # off for now: its Vulkan driver crashes the Godot editor
-    ./system/aero.nix
     ./system/mullvad-tailscale.nix
     ./system/work.nix
     inputs.home-manager.nixosModules.home-manager

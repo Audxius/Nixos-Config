@@ -13,7 +13,7 @@
     themeFile = "Floraverse"; # or any theme from the kitty-themes collection
 
     settings = {
-      background_opacity = "0.9"; # Aero glass already blurs behind it
+      background_opacity = "0.7";
       background_blur = 1;
       scrollback_lines = 10000;
       remember_window_size = "no";   # let the WM size new windows

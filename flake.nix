@@ -27,11 +27,9 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Windows 7 Aero theme packages for Plasma (system/aero.nix)
-    aerothemeplasma-nix = {
-      url = "github:nyakase/aerothemeplasma-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # Noctalia 4: nixpkgs dropped it for v5, so it comes from the last
+    # nixpkgs that had it (features/noctalia)
+    nixpkgs-noctalia.url = "github:nixos/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
     photogimp = {
       url = "github:Diolinux/PhotoGIMP";
       flake = false;
