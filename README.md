@@ -48,6 +48,31 @@ A new feature = a folder in `features/` plus a `name = true;` line in
 
 - `communication` — the "phone mode" user (locked-down niri session with
   Messenger, Telegram, Discord, Signal, WhatsApp, Ente) as its own config.
+- `rewrite` — a fresh, no-flakes install (system `goelm`) being built up
+  from scratch.
+
+## Switching between `main` and `rewrite`
+
+Commit or stash first, then rebuild with `boot` and reboot (swapping whole
+desktops live with `switch` gets messy). If the generation you want is still
+in the boot menu, just pick it there instead.
+
+To `rewrite` (from this system):
+
+```sh
+git switch rewrite
+sudo nixos-rebuild boot -I nixos-config=/etc/nixos/configuration.nix
+```
+
+The `-I` is needed because a flake-built system has no `nixos-config` in
+`NIX_PATH`.
+
+Back to `main` (from `goelm`, which has flakes off):
+
+```sh
+git switch main
+sudo nixos-rebuild boot --flake /etc/nixos#wither --option experimental-features 'nix-command flakes'
+```
 
 ## Install
 
