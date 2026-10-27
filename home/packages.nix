@@ -19,7 +19,6 @@
     trayscale
     obsidian
     krita
-    dotnet-sdk_10
     aseprite
     inkscape
     modrinth-app
@@ -29,7 +28,7 @@
     wl-mirror
     blockbench
     godot
-    winetricks
-    wineWow64Packages.stable
+    protonplus
+    protontricks
   ];
 }
