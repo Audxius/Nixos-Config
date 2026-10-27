@@ -28,5 +28,6 @@
     wl-mirror
     blockbench
     godot
+    bottles
   ];
 }
