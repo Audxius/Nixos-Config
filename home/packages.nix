@@ -30,5 +30,6 @@
     godot
     bottles
     gparted
+    nextcloud-client
   ];
 }
