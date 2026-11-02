@@ -5,6 +5,31 @@
 
   programs.zen-browser = {
     enable = true;
+
+    # AdNauseam (uBO fork) reads managed storage from policies.json.
+    # toOverwrite.filterLists REPLACES the enabled set on every launch, so the
+    # defaults are listed too — toggling lists in the dashboard won't stick.
+    policies."3rdparty".Extensions."adnauseam@rednoise.org".toOverwrite.filterLists = [
+      # AdNauseam defaults
+      "adnauseam-filters"
+      "eff-dnt-whitelist"
+      "ublock-filters"
+      "ublock-badware"
+      "ublock-privacy"
+      "ublock-unbreak"
+      "ublock-quick-fixes"
+      "easylist"
+      "easyprivacy"
+      "urlhaus-1"
+      # annoyances — login nags (reddit "join" modal), popups, cookie banners, app banners
+      "ublock-annoyances"
+      "easylist-annoyances"
+      "adguard-other-annoyances"
+      "adguard-popup-overlays"
+      "adguard-mobile-app-banners"
+      "ublock-cookies-easylist"
+      "fanboy-cookiemonster"
+    ];
     profiles.default = {
       id = 0;
       isDefault = true;

@@ -31,5 +31,6 @@
     bottles
     gparted
     nextcloud-client
+    zip
   ];
 }

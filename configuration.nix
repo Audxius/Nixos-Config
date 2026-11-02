@@ -21,6 +21,29 @@
   nixpkgs.config.allowUnfree = true;
   nixpkgs.overlays = [
     (final: prev: { snow = final.callPackage ./pkgs/snow { }; })
+    # trayscale 0.19.0 hangs on start with tailscale >= 1.104 (removed NotifyInitialNetMap
+    # watch bit -> 400). Drop once nixpkgs ships >= 0.20.0.
+    (final: prev: {
+      trayscale = prev.trayscale.overrideAttrs (old: {
+        version = "0.21.0";
+        src = final.fetchFromGitHub {
+          owner = "DeedleFake";
+          repo = "trayscale";
+          tag = "v0.21.0";
+          hash = "sha256-8Wv+jLkGVpPfvEMVBpliOAJNG6/XVX93q3l9qIChVpg=";
+        };
+        vendorHash = "sha256-bxiloB4cJHY45nMYczEToCExj3ZlvDKqA7yYAbgGmi4=";
+        # binary is installed by buildGoModule; 0.21's dist.sh has install-data for the rest
+        postInstall = builtins.replaceStrings [ "dist.sh install " ] [ "dist.sh install-data " ] old.postInstall;
+        # 0.21 uses puregotk, which dlopens GTK libs via pkg-config at runtime; point it at them instead
+        preFixup = old.preFixup + ''
+          gappsWrapperArgs+=(--set PUREGOTK_LIB_FOLDER "${final.symlinkJoin {
+            name = "trayscale-puregotk-libs";
+            paths = map final.lib.getLib (with final; [ libadwaita cairo gtk4 gdk-pixbuf glib graphene pango ]);
+          }}/lib")
+        '';
+      });
+    })
   ];
 
   # ---- Nix ----
@@ -55,7 +78,8 @@
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.tmp.cleanOnBoot = true;
 
-  fileSystems = lib.genAttrs [ "/" "/home" "/nix" ] (_: { options = [ "noatime" ]; });
+  # Single ext4 root (no separate /home or /nix subvolumes on this disk)
+  fileSystems."/".options = [ "noatime" ];
 
   # ---- Hardware ----
   # Intel iGPU only (nvidia.nix is off): keep nouveau off the RTX 3050 and let
@@ -131,6 +155,7 @@
     discover qrca kmail
   ];
   programs.kde-pim.enable = false;   # no Akonadi (comes back with plasma6 otherwise)
+  programs.appimage.enable = true;
 
   security.pam.services = {
     login.kwallet.enable = true;

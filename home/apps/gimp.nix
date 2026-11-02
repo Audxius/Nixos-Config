@@ -9,6 +9,7 @@
   # PhotoGIMP's config, copied (GIMP needs it writable), forced dark
   home.activation.photogimp = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     dst="$HOME/.config/GIMP/3.2"
+    run mkdir -p "$(dirname "$dst")"
     run cp -rT --remove-destination "${inputs.photogimp}/.config/GIMP/3.0" "$dst"
     run chmod -R u+w "$dst"
     run sed -i '/^(theme /d; /^(theme-color-scheme /d; /^(icon-theme /d; /^(prefer-symbolic-icons /d' "$dst/gimprc"
