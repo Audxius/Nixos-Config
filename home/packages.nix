@@ -32,5 +32,6 @@
     gparted
     nextcloud-client
     zip
+    codex
   ];
 }

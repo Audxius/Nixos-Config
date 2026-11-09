@@ -1,0 +1,29 @@
+{
+  "manifest_version": 2,
+  "name": "Neon Terminal for Reddit",
+  "short_name": "Neon Terminal",
+  "version": "1.0.0",
+  "description": "A dark retro-terminal theme for Reddit with monospace type, neon accents, scanlines and square corners. Six palettes or your own colours, every effect toggleable.",
+  "author": "audxius",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "neon-terminal-reddit@audxius",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "icons": { "32": "icons/icon-32.png", "48": "icons/icon-48.png", "96": "icons/icon-96.png", "128": "icons/icon-128.png" },
+  "permissions": ["storage"],
+  "content_scripts": [{
+    "matches": ["*://*.reddit.com/*"],
+    "js": ["schema-base.js", "schema.js", "settings.js", "palettes.js", "theme-config.js", "theme-content.js"],
+    "css": ["effects.css", "theme.css"],
+    "run_at": "document_start"
+  }],
+  "browser_action": {
+    "default_title": "Neon Terminal for Reddit",
+    "default_popup": "popup.html",
+    "default_icon": { "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "options_ui": { "page": "options.html", "open_in_tab": true }
+}

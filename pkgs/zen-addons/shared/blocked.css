@@ -1,0 +1,20 @@
+:root{--bg:#05060a;--cyan:#00e5ff;--mag:#ff2a6d;--amber:#ffb000;--dim:#6d8197;
+  --mono:"JetBrainsMono Nerd Font","JetBrainsMono NF","JetBrains Mono","Fira Code",Hack,"DejaVu Sans Mono",ui-monospace,monospace;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--dim);font:14px/1.7 var(--mono);
+  background-image:radial-gradient(ellipse at 50% 40%,#ff2a6d14,transparent 55%),linear-gradient(#00e5ff07 1px,transparent 1px),linear-gradient(90deg,#00e5ff07 1px,transparent 1px);
+  background-size:100% 100%,32px 32px,32px 32px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,#0000 0 2px,#00000040 2px 3px),radial-gradient(ellipse at center,transparent 55%,#000c 100%)}
+.box{position:relative;padding:28px 36px;border:1px solid #ff2a6d55;background:#0b0e15cc;box-shadow:0 0 40px #ff2a6d22;min-width:min(520px,84vw);max-width:90vw}
+.box::before,.box::after{content:"";position:absolute;width:16px;height:16px}
+.box::before{top:-1px;left:-1px;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+.box::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--mag);border-right:2px solid var(--mag)}
+h1{margin:0 0 14px;font-size:30px;letter-spacing:.12em;color:var(--mag);text-shadow:0 0 14px #ff2a6daa,2px 0 #00e5ff66,-2px 0 #ff2a6d66;animation:glitch 3s infinite steps(1)}
+.l{white-space:pre-wrap;word-break:break-all}.c{color:var(--cyan)}.a{color:var(--amber)}
+#target{color:#c3d3e2}
+a{color:var(--cyan);text-decoration:none;border-bottom:1px dashed #00e5ff88}
+.cur{display:inline-block;width:.6em;height:1.1em;background:var(--cyan);vertical-align:text-bottom;animation:blink 1s steps(1) infinite;box-shadow:0 0 8px var(--cyan)}
+@keyframes blink{50%{opacity:0}}
+@keyframes glitch{0%,92%,100%{transform:none}93%{transform:translate(2px,-1px) skewX(8deg)}95%{transform:translate(-2px,1px)}97%{transform:translate(1px,0) skewX(-6deg)}}
+@media (prefers-reduced-motion: reduce){h1,.cur{animation:none}}

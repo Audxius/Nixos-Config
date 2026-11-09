@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="s" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#000" opacity=".35"/></pattern>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" fill="#05060a"/>
+  <rect x="10" y="10" width="108" height="108" fill="none" stroke="#ff2a6d" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M10 30V10h20" fill="none" stroke="#ff2a6d" stroke-width="5"/>
+  <path d="M118 98v20H98" fill="none" stroke="#00e5ff" stroke-width="5"/>
+  <g filter="url(#g)"><path d="M34 92V36l40 56V36" fill="none" stroke="#ff2a6d" stroke-width="9" stroke-linejoin="miter"/><path d="M80 70h20v14H90l-6 6v-6h-4z" fill="#00e5ff"/></g>
+  <rect x="4" y="4" width="120" height="120" fill="url(#s)"/>
+</svg>

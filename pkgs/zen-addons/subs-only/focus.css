@@ -1,0 +1,98 @@
+/* Subs Only — what gets hidden and how pages are laid out.
+   html.so            = add-on active
+   html.so-off-<x>    = feature <x> switched off in settings
+   html[data-so-page] = subs | watch | search | you | other
+   Structural only; colours come from YouTube (or the Neon Terminal theme). */
+
+.so-hidden { display: none !important; }
+html.so ytd-browse, html.so ytd-search { padding-top: 22px !important; }
+
+/* ---- sidebar -> top nav ---- */
+html.so:not(.so-off-topNav) :is(tp-yt-app-drawer#guide, ytd-mini-guide-renderer, #guide-button, ytd-guide-renderer, #guide-wrapper) { display: none !important; }
+html.so:not(.so-off-topNav) ytd-app { --ytd-mini-guide-width: 0px !important; --app-drawer-width: 0px !important; }
+html.so:not(.so-off-topNav) ytd-page-manager,
+html.so:not(.so-off-topNav) ytd-app[guide-persistent-and-visible] ytd-page-manager.ytd-app,
+html.so:not(.so-off-topNav) ytd-app[mini-guide-visible] ytd-page-manager.ytd-app { margin-left: 0 !important; }
+html.so:not(.so-off-topNav) ytd-masthead #start { padding-left: 8px; }
+
+.so-nav { display: flex; gap: 6px; margin-left: 14px; align-items: center; height: 100%; }
+.so-nav-link {
+  display: inline-flex; align-items: center; white-space: nowrap; height: 32px; box-sizing: border-box;
+  font: 500 13px/1 "Roboto", Arial, sans-serif; letter-spacing: .02em;
+  color: var(--yt-spec-text-secondary, #aaa); text-decoration: none;
+  padding: 0 12px; border-radius: 8px;
+}
+.so-nav-link:hover { background: var(--yt-spec-badge-chip-background, #ffffff1a); color: var(--yt-spec-text-primary, #fff); }
+.so-nav-link.active { color: var(--yt-spec-text-primary, #fff); background: var(--yt-spec-badge-chip-background, #ffffff1a); }
+.so-short { display: none; }
+
+/* ---- logo ---- */
+html.so:not(.so-off-hideLogo) ytd-topbar-logo-renderer { display: none !important; }
+
+/* ---- shorts ---- */
+html.so:not(.so-off-hideShorts) :is(
+  ytd-reel-shelf-renderer, ytd-rich-shelf-renderer[is-shorts], ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+  grid-shelf-view-model, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2,
+  ytd-rich-item-renderer:has(a[href^="/shorts/"]), ytd-video-renderer:has(a[href^="/shorts/"]),
+  ytd-grid-video-renderer:has(a[href^="/shorts/"]), ytd-compact-video-renderer:has(a[href^="/shorts/"]),
+  yt-lockup-view-model:has(a[href^="/shorts/"]),
+  ytd-guide-entry-renderer:has(a[href^="/shorts"]), ytd-mini-guide-entry-renderer:has(a[href^="/shorts"])
+) { display: none !important; }
+
+/* ---- subscriptions: only the chronological grid ---- */
+html.so:not(.so-off-subsChronological)[data-so-page="subs"] ytd-rich-section-renderer { display: none !important; }
+
+/* ---- grids ---- */
+html.so ytd-rich-grid-renderer {
+  --ytd-rich-grid-items-per-row: var(--so-cols, 3) !important;
+  --ytd-rich-grid-posts-per-row: var(--so-cols, 3) !important;
+  --ytd-rich-grid-item-max-width: 9999px !important;
+}
+@media (max-width: 1100px) { html.so ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: min(var(--so-cols, 3), 2) !important; } }
+@media (max-width: 640px)  { html.so ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 1 !important; } }
+
+/* ---- masthead / account ---- */
+html.so:not(.so-off-hideVoiceAI) :is(#voice-search-button, #ai-companion-button) { display: none !important; }
+html.so:not(.so-off-hideAccountChrome) :is(
+  ytd-notification-topbar-button-renderer, #avatar-btn, button#avatar-btn, ytd-topbar-menu-button-renderer:has(#avatar-btn),
+  ytd-masthead #end ytd-button-renderer:has(a[href*="upload"]), ytd-masthead #end ytd-button-renderer:has([aria-label="Create"]),
+  ytd-masthead #end ytd-button-renderer:has(button[aria-label*="Create"])
+) { display: none !important; }
+html.so:not(.so-off-hideMemberships) :is(#sponsor-button, ytd-video-owner-renderer #sponsor-button, ytd-channel-header-renderer #sponsor-button,
+  yt-flexible-actions-view-model .ytFlexibleActionsViewModelAction:has(button[aria-label*="oin"])) { display: none !important; }
+
+/* ---- watch page ---- */
+html.so:not(.so-off-hideSuggestions) :is(ytd-watch-flexy #related, ytd-watch-next-secondary-results-renderer) { display: none !important; }
+html.so:not(.so-off-hideSuggestions) ytd-watch-flexy:not([playlist]) #secondary { display: none !important; }
+html.so:not(.so-off-hideSuggestions):not(.so-off-fullWidthWatch) ytd-watch-flexy:not([playlist]) #columns { max-width: 1400px !important; margin: 0 auto !important; }
+html.so:not(.so-off-hideSuggestions):not(.so-off-fullWidthWatch) ytd-watch-flexy:not([playlist]) #primary {
+  max-width: none !important; width: 100% !important; min-width: 0 !important; padding-right: 0 !important;
+}
+/* player never taller than the window (keeps 16:9, centred) */
+html.so:not(.so-off-hideSuggestions):not(.so-off-fullWidthWatch) ytd-watch-flexy:not([playlist]):not([theater]):not([fullscreen]) #player-container-outer {
+  max-width: min(100%, calc((100vh - 170px) * 16 / 9)) !important; margin: 0 auto !important;
+}
+html.so:not(.so-off-hideEndscreen) :is(.ytp-endscreen-content, .ytp-ce-element, .ytp-suggestion-set, .ytp-autonav-endscreen-upnext-container,
+  .ytp-fullscreen-grid, .ytp-fullscreen-grid-stills-container) { display: none !important; }
+html.so:not(.so-off-hideComments) ytd-watch-flexy ytd-comments#comments { display: none !important; }
+html.so:not(.so-off-hideLiveChat) :is(ytd-watch-flexy #chat, ytd-live-chat-frame, #chat-container) { display: none !important; }
+
+/* ---- hover previews ---- */
+html.so:not(.so-off-noHoverPreview) :is(ytd-video-preview, #video-preview, ytd-moving-thumbnail-renderer, #mouseover-overlay,
+  ytd-thumbnail #hover-overlays ytd-thumbnail-overlay-loading-preview-renderer, [class*="ytInlinePlayer"],
+  yt-lockup-view-model [class*="InlinePlayback"]) { display: none !important; }
+
+/* ---- phones / narrow windows ---- */
+@media (max-width: 760px) {
+  .so-nav { margin-left: 4px; gap: 0; }
+  .so-nav-link { padding: 0 6px; font-size: 12px; height: 28px; }
+  .so-full { display: none; }
+  .so-short { display: inline; }
+  html.so ytd-topbar-logo-renderer { display: none !important; }
+  html.so :is(ytd-video-renderer, ytd-playlist-renderer) #dismissible, html.so ytd-channel-renderer #content-section { flex-direction: column !important; }
+  html.so ytd-video-renderer ytd-thumbnail, html.so ytd-playlist-renderer ytd-playlist-thumbnail {
+    width: 100% !important; max-width: none !important; min-width: 0 !important; flex: none !important; margin: 0 0 8px !important;
+  }
+  html.so ytd-video-renderer .text-wrapper { max-width: 100% !important; padding: 0 !important; }
+  html.so :is(ytd-search ytd-two-column-search-results-renderer, ytd-search #container) { padding: 0 10px !important; max-width: 100% !important; box-sizing: border-box; }
+}

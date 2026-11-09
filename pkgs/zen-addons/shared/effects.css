@@ -1,0 +1,66 @@
+/* Neon Terminal — palette defaults + background effects, shared by both themes.
+   html.nt            = theme active (added immediately by content.js)
+   html.nt-off-<x>    = effect <x> switched off in settings
+   Palette variables are re-set inline on <html> from settings (inline beats these defaults). */
+
+html.nt {
+  --nt-bg: #05060a; --nt-panel: #0b0e15; --nt-panel-2: #11151f;
+  --nt-text: #c3d3e2; --nt-strong: #eaf7ff; --nt-dim: #5f7389;
+  --nt-c1: #00e5ff; --nt-c2: #ff2a6d; --nt-c3: #ffb000; --nt-c4: #3dff8a; --nt-c5: #9d7bff;
+  --nt-font: "JetBrainsMono Nerd Font", "JetBrainsMono NF", "JetBrains Mono", "Fira Code", Hack, "DejaVu Sans Mono", ui-monospace, monospace;
+  --nt-scale: 1; --nt-scan: .5;
+  --nt-line: color-mix(in srgb, var(--nt-c1) 20%, transparent);
+  --nt-line-hi: color-mix(in srgb, var(--nt-c1) 60%, transparent);
+  color-scheme: dark;
+  background: var(--nt-bg) !important;
+  scrollbar-color: var(--nt-c1) var(--nt-bg);
+  scrollbar-width: thin;
+}
+html.nt ::selection { background: var(--nt-c2); color: #000; }
+
+/* grid backdrop */
+html.nt body { background-color: var(--nt-bg) !important; }
+html.nt:not(.nt-off-grid) body {
+  background-image:
+    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--nt-c1) 7%, transparent), transparent 60%),
+    linear-gradient(color-mix(in srgb, var(--nt-c1) 3%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--nt-c1) 3%, transparent) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 32px 32px, 32px 32px !important;
+  background-attachment: fixed !important;
+}
+html.nt.nt-off-grid body { background-image: none !important; }
+
+/* scanlines (::after) and vignette (::before): fixed overlays that ignore the mouse */
+html.nt body::after, html.nt body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+}
+html.nt body::after { z-index: 2147483646; }
+html.nt body::before { z-index: 2147483645; }
+html.nt:not(.nt-off-scanlines) body::after {
+  background: repeating-linear-gradient(0deg, transparent 0 2px, rgb(0 0 0 / calc(var(--nt-scan) * .5)) 2px 3px);
+}
+html.nt:not(.nt-off-vignette) body::before {
+  background: radial-gradient(ellipse at center, transparent 62%, rgb(0 0 0 / .62) 100%);
+}
+/* nothing over fullscreen video */
+html.nt:has(:fullscreen) body::after, html.nt:has(:fullscreen) body::before { display: none; }
+
+/* cut a hole in the overlays where the video player is (YouTube "scanlines over video" off).
+   content.js keeps --nt-hx/hy/hw/hh in sync with the player's position. */
+html.nt.nt-hole body::after, html.nt.nt-hole body::before {
+  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) var(--nt-hx, 0) var(--nt-hy, 0) / var(--nt-hw, 0) var(--nt-hh, 0) no-repeat;
+  mask-composite: exclude;
+}
+
+/* glow off: no neon text or box glows */
+html.nt.nt-off-glow, html.nt.nt-off-glow *, html.nt.nt-off-glow *::before, html.nt.nt-off-glow *::after {
+  text-shadow: none !important;
+}
+html.nt.nt-off-glow *:not(.ytp-chrome-bottom *) { box-shadow: none !important; }
+
+@media (max-width: 760px) {
+  html.nt:not(.nt-off-scanlines) body::after {
+    background: repeating-linear-gradient(0deg, transparent 0 2px, rgb(0 0 0 / calc(var(--nt-scan) * .4)) 2px 3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) { html.nt * { transition: none !important; } }

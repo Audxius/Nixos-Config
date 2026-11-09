@@ -1,0 +1,65 @@
+/* Thread Only — what gets hidden and how the page is laid out.
+   html.to            = add-on active on this page
+   html.to-off-<x>    = feature <x> switched off in settings
+   html.to-<kind>     = thread | about | wiki | subfeed | other
+   Purely structural; colours come from the site (or the Neon Terminal theme). */
+
+/* top bar */
+html.to:not(.to-off-hideHeader) :is(reddit-header-large, reddit-header-small, header.v2, #header, #sr-header-area) { display: none !important; }
+html.to:not(.to-off-hideHeader) shreddit-app { padding-top: 16px !important; }
+
+/* left nav */
+html.to:not(.to-off-hideLeftNav) :is(#left-sidebar-container, #left-sidebar, flex-left-nav-container, reddit-sidebar-nav, .listing-chooser) { display: none !important; }
+html.to:not(.to-off-hideLeftNav) ul:has(> li a[href$="/r/popular/"]) { display: none !important; }
+
+/* right rail: threads + about (wiki keeps it: it holds the page-sections menu) */
+html.to:not(.to-off-hideRightRail):is(.to-thread, .to-about) :is(#right-sidebar-container, [slot="right-sidebar"], pdp-right-rail) { display: none !important; }
+html.to:not(.to-off-hideRightRail).to-thread .side { display: none !important; }
+
+/* recommendations */
+html.to:not(.to-off-hideRecommendations) :is(
+  shreddit-async-loader[bundlename*="related"], shreddit-async-loader[bundlename*="recommend"], shreddit-async-loader[bundlename*="trending"],
+  faceplate-partial[src*="more-posts"], faceplate-partial[src*="related"], faceplate-partial[src*="recommend"], faceplate-partial[src*="trending"],
+  [id*="more-posts-you-may-like"], [id*="people-also"], .organic-listing, .read-next-container
+) { display: none !important; }
+
+/* ads */
+html.to:not(.to-off-hideAds) :is(shreddit-comments-page-ad, shreddit-ad-post, shreddit-dynamic-ad-link, [id^="ad-"], .promotedlink) { display: none !important; }
+
+/* join / create */
+html.to:not(.to-off-hideJoin) :is(shreddit-join-button, shreddit-join-button-ssr, shreddit-subreddit-header-buttons,
+  [data-testid="join-button"], create-post-entry-point-wrapper, .infobar.commentsignupbar) { display: none !important; }
+
+/* comment search + back-to-subreddit arrow */
+html.to:not(.to-off-hideCommentSearch) :is(pdp-comment-search-input, pdp-back-button) { display: none !important; }
+
+/* Google one-tap */
+html.to:not(.to-off-hideOneTap) :is(#credential_picker_container, iframe[src*="accounts.google.com/gsi"]) { display: none !important; }
+
+/* About page: no Feed/About tab bar (the feed is blocked anyway) */
+html.to.to-about main#main-content > div:has(a[href$="/about/"]):not(:has(aside)) { display: none !important; }
+
+/* links to blocked pages */
+html.to a.to-dead { pointer-events: none !important; cursor: text !important; }
+
+/* old reddit footer noise */
+html.to :is(.footer-parent, .debuginfo) { display: none !important; }
+
+/* ---- layout: collapse empty columns, center one container ---- */
+html.to:not(.to-off-centerLayout) .grid-container { grid-template-columns: minmax(0, 1fr) !important; }
+html.to:not(.to-off-centerLayout) #subgrid-container {
+  grid-column: 1 / -1 !important;
+  width: 100% !important; max-width: var(--to-width, 1100px) !important;
+  margin: 0 auto !important; padding: 0 24px !important; box-sizing: border-box !important;
+}
+html.to:not(.to-off-centerLayout).to-wiki #subgrid-container { max-width: calc(var(--to-width, 1100px) + 180px) !important; }
+html.to:not(.to-off-centerLayout):not(.to-wiki):not(.to-subfeed) .main-container { grid-template-columns: minmax(0, 1fr) !important; }
+html.to:not(.to-off-centerLayout):not(.to-subfeed) main#main-content { width: 100% !important; max-width: 100% !important; }
+html.to:not(.to-off-centerLayout).to-wiki .main-container { grid-template-columns: minmax(0, 1fr) 300px !important; }
+html.to:not(.to-off-centerLayout) .content[role="main"] { margin: 0 auto !important; max-width: var(--to-width, 1100px); }
+
+@media (max-width: 760px) {
+  html.to:not(.to-off-centerLayout) #subgrid-container { padding: 0 10px !important; }
+  html.to.to-wiki .main-container { grid-template-columns: minmax(0, 1fr) !important; }
+  html.to.to-wiki #right-sidebar-container { display: none !important; }
+}
