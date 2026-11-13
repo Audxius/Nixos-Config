@@ -33,5 +33,6 @@
     nextcloud-client
     zip
     codex
+    localsend
   ];
 }
