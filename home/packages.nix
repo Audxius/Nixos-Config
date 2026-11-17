@@ -35,5 +35,6 @@
     codex
     localsend
     tor-browser
+    mullvad
   ];
 }
