@@ -34,5 +34,6 @@
     zip
     codex
     localsend
+    tor-browser
   ];
 }
