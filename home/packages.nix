@@ -36,5 +36,6 @@
     localsend
     tor-browser
     mullvad
+    mullvad-vpn
   ];
 }
