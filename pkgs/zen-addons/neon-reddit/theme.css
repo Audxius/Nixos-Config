@@ -209,8 +209,8 @@ html.ntr shreddit-comment[is-op] > [slot="commentMeta"] a[href*="/user/"] { colo
 /* --- subreddit header + about / wiki -------------------------------------- */
 html.ntr #subreddit-banner-img, html.ntr [id="subreddit-banner-img"] {
   border: 1px solid var(--nt-line-hi); box-shadow: 0 0 30px color-mix(in srgb, var(--nt-c1) 13%, transparent);
-  filter: saturate(1.2) contrast(1.05);
 }
+html.ntr.nt-media-fx #subreddit-banner-img { filter: saturate(1.2) contrast(1.05); }
 html.ntr shreddit-app h1 { font-family: var(--nt-font) !important; color: var(--nt-strong) !important; text-shadow: 0 0 14px color-mix(in srgb, var(--nt-c1) 40%, transparent); }
 html.ntr aside, html.ntr faceplate-partial#subreddit-right-rail__partial aside {
   background: var(--nt-panel) !important;

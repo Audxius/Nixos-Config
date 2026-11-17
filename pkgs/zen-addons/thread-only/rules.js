@@ -35,7 +35,7 @@ function toClassify(href, s) {
   }
 
   if (/^\/(u|user)\//.test(p)) return s.blockProfiles ? "block" : "other";
-  if (/^\/search/.test(p)) return s.blockSearch ? "block" : "other";
+  if (/^\/(search|answers)(\/|$)/.test(p)) return s.blockSearch ? "block" : "other";   // Reddit Answers = AI search
   return s.blockFeeds ? "block" : "other";                              // home, explore, news, ...
 }
 

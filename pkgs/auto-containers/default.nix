@@ -4,10 +4,11 @@
 # if respect-containers.patch no longer applies the build fails loudly instead of skipping it.
 #
 # respect-containers.patch (background.js):
-#   - containers you pick yourself are respected: upstream moves every tab whose domain has
+#   - containers you pick by hand are respected: upstream moves every tab whose domain has
 #     no rule out of a named container into a fresh tmp_N one (even a blank tab opened
-#     straight into a container), which breaks logins. Now a tab in a named container stays
-#     there unless a rule says otherwise.
+#     straight into a container), which breaks logins. Now a tab in a hand-picked container
+#     (one no rule names) stays there unless a rule says otherwise. Containers that rules use
+#     (e.g. "YouTube") still push other sites out to tmp_N, so logged-in accounts stay alone.
 #   - no close+reopen on the first page of a new tab: a blank Default-container tab moves to
 #     a fresh tmp_N container as soon as it opens, and keeps it when you search/type a URL.
 #     (Needs zen.urlbar.replace-newtab = false, else Zen only creates the tab on Enter.)
@@ -36,6 +37,11 @@ pkgs.stdenvNoCC.mkDerivation {
   '';
 
   patches = [ ./respect-containers.patch ];
+  # bump the add-on's own version (store files all share one mtime) so Zen reloads the
+  # patched copy instead of keeping its cached one; raise the last number when the patch changes
+  postPatch = ''
+    substituteInPlace manifest.json --replace-fail '"version": "${version}"' '"version": "${version}.4"'
+  '';
 
   installPhase = ''
     dst=$out/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}

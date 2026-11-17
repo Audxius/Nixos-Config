@@ -20,7 +20,7 @@ appimageTools.wrapType2 {
   # libs Minecraft (LWJGL) dlopens at runtime, which the AppImage doesn't ship
   extraPkgs = pkgs: with pkgs; [
     libGL glfw openal flite alsa-lib libpulseaudio pipewire udev
-    xorg.libX11 xorg.libXcursor xorg.libXrandr xorg.libXxf86vm xorg.libXext xorg.xrandr
+    libx11 libxcursor libxrandr libxxf86vm libxext xrandr
   ];
 
   extraInstallCommands = ''

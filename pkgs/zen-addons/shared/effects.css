@@ -3,11 +3,23 @@
    html.nt-off-<x>    = effect <x> switched off in settings
    Palette variables are re-set inline on <html> from settings (inline beats these defaults). */
 
+/* Bundled JetBrains Mono (OFL, see JetBrainsMono-OFL.txt): pages get the font from the add-on
+   itself, so it looks the same everywhere and works with Firefox's font-fingerprinting
+   protection on (which hides installed fonts from pages). Variable fonts: one file per style. */
+@font-face {
+  font-family: "Neon Terminal Mono"; font-style: normal; font-weight: 100 800; font-display: swap;
+  src: url("JetBrainsMono.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Neon Terminal Mono"; font-style: italic; font-weight: 100 800; font-display: swap;
+  src: url("JetBrainsMono-Italic.woff2") format("woff2");
+}
+
 html.nt {
   --nt-bg: #05060a; --nt-panel: #0b0e15; --nt-panel-2: #11151f;
   --nt-text: #c3d3e2; --nt-strong: #eaf7ff; --nt-dim: #5f7389;
   --nt-c1: #00e5ff; --nt-c2: #ff2a6d; --nt-c3: #ffb000; --nt-c4: #3dff8a; --nt-c5: #9d7bff;
-  --nt-font: "JetBrainsMono Nerd Font", "JetBrainsMono NF", "JetBrains Mono", "Fira Code", Hack, "DejaVu Sans Mono", ui-monospace, monospace;
+  --nt-font: "Neon Terminal Mono", "JetBrainsMono Nerd Font", "JetBrainsMono NF", "JetBrains Mono", "Fira Code", Hack, "DejaVu Sans Mono", ui-monospace, monospace;
   --nt-scale: 1; --nt-scan: .5;
   --nt-line: color-mix(in srgb, var(--nt-c1) 20%, transparent);
   --nt-line-hi: color-mix(in srgb, var(--nt-c1) 60%, transparent);
@@ -45,11 +57,11 @@ html.nt:not(.nt-off-vignette) body::before {
 /* nothing over fullscreen video */
 html.nt:has(:fullscreen) body::after, html.nt:has(:fullscreen) body::before { display: none; }
 
-/* cut a hole in the overlays where the video player is (YouTube "scanlines over video" off).
-   content.js keeps --nt-hx/hy/hw/hh in sync with the player's position. */
+/* cut holes in the overlays over media ("scanlines over video/images" off).
+   theme-content.js keeps --nt-mask (one full layer + one layer per hole) in sync with the page. */
 html.nt.nt-hole body::after, html.nt.nt-hole body::before {
-  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) var(--nt-hx, 0) var(--nt-hy, 0) / var(--nt-hw, 0) var(--nt-hh, 0) no-repeat;
-  mask-composite: exclude;
+  mask: var(--nt-mask);
+  mask-composite: var(--nt-mask-comp);
 }
 
 /* glow off: no neon text or box glows */

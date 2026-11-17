@@ -22,4 +22,26 @@
       nvidiaBusId = "PCI:1:0:0";
     };
   };
+
+  # The NVIDIA Vulkan driver crashes the Godot editor, and Godot prefers the
+  # discrete GPU, so hide the NVIDIA ICD from it (it renders on Intel instead).
+  # The .desktop entry calls the store path directly, so it is rewritten too.
+  nixpkgs.overlays = [
+    (final: prev: {
+      godot = prev.symlinkJoin {
+        name = "godot-intel-vulkan";
+        paths = [ prev.godot ] ++ prev.lib.optional (prev.godot ? man) prev.godot.man;
+        nativeBuildInputs = [ prev.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/godot --set VK_LOADER_DRIVERS_DISABLE '*nvidia*'
+          for f in $out/share/applications/*.desktop; do
+            target=$(readlink -f "$f"); rm "$f"
+            sed "s|${prev.godot}/bin/godot|$out/bin/godot|g" "$target" > "$f"
+          done
+        '';
+        # symlinkJoin only has an `out` output; godot's meta asks for "out" + "man"
+        meta = prev.godot.meta // { outputsToInstall = [ "out" ]; };
+      };
+    })
+  ];
 }

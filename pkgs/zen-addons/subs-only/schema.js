@@ -34,7 +34,7 @@ const SCHEMA = {
     {
       title: "Watch page",
       fields: [
-        { key: "hideSuggestions", type: "toggle", default: true, label: "Hide suggested videos", desc: "Playlists keep their side panel." },
+        { key: "hideSuggestions", type: "toggle", default: true, label: "Hide suggested videos", desc: "Below and beside the video, and \"People also watched\" shelves in search. Playlists keep their panel." },
         { key: "fullWidthWatch", type: "toggle", default: true, label: "Full-width video and comments", showIf: { hideSuggestions: true } },
         { key: "hideEndscreen", type: "toggle", default: true, label: "Hide end screen and in-video suggestions" },
         { key: "hideComments", type: "toggle", default: false, label: "Hide comments" },
@@ -44,7 +44,7 @@ const SCHEMA = {
     {
       title: "Navigation",
       fields: [
-        { key: "topNav", type: "toggle", default: true, label: "Replace the sidebar with two top links", desc: "[ subscriptions ] [ you ] next to the search box." },
+        { key: "topNav", type: "toggle", default: true, label: "Replace the sidebar with two top links", desc: "[ subscriptions ] [ you ] next to the search box. On phones the bottom tab bar is kept, minus Home and Shorts." },
         { key: "hideLogo", type: "toggle", default: true, label: "Hide the YouTube logo", desc: "When shown, it links to your landing page instead of Home." },
         { key: "hideAccountChrome", type: "toggle", default: true, label: "Hide notifications, avatar and Create button" },
         { key: "hideMemberships", type: "toggle", default: true, label: "Hide channel memberships (Join)" },
@@ -54,7 +54,7 @@ const SCHEMA = {
     {
       title: "Feeds",
       fields: [
-        { key: "noHoverPreview", type: "toggle", default: true, label: "Disable hover previews", desc: "Thumbnails don't start playing when the mouse rests on them." },
+        { key: "noHoverPreview", type: "toggle", default: true, label: "Disable hover previews", desc: "Thumbnails don't start playing when the mouse rests on them (desktop)." },
       ],
     },
     {

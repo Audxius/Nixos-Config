@@ -20,7 +20,12 @@ html.to:not(.to-off-hideRightRail).to-thread .side { display: none !important; }
 html.to:not(.to-off-hideRecommendations) :is(
   shreddit-async-loader[bundlename*="related"], shreddit-async-loader[bundlename*="recommend"], shreddit-async-loader[bundlename*="trending"],
   faceplate-partial[src*="more-posts"], faceplate-partial[src*="related"], faceplate-partial[src*="recommend"], faceplate-partial[src*="trending"],
-  [id*="more-posts-you-may-like"], [id*="people-also"], .organic-listing, .read-next-container
+  [id*="more-posts-you-may-like"], [id*="people-also"], .organic-listing, .read-next-container,
+  /* phones: the right rail's modules are moved below the comments */
+  #mosaic-pdp-feed, [id^="t3_"][id$="_related"], #answers-suggested-queries-mosaic, [data-testid="answers-suggestion"],
+  aside[aria-label*="People also"], reddit-pdp-right-rail-post, [data-faceplate-tracking-context*='"right_rail"'],
+  faceplate-partial[src*="answers"], faceplate-partial[src*="community-recommendations"], faceplate-partial[src*="pdp-feed"],
+  shreddit-async-loader[bundlename*="answers"], .to-reco
 ) { display: none !important; }
 
 /* ads */
@@ -33,8 +38,10 @@ html.to:not(.to-off-hideJoin) :is(shreddit-join-button, shreddit-join-button-ssr
 /* comment search + back-to-subreddit arrow */
 html.to:not(.to-off-hideCommentSearch) :is(pdp-comment-search-input, pdp-back-button) { display: none !important; }
 
-/* Google one-tap */
-html.to:not(.to-off-hideOneTap) :is(#credential_picker_container, iframe[src*="accounts.google.com/gsi"]) { display: none !important; }
+/* Google one-tap + "open in the app" prompts */
+html.to:not(.to-off-hideOneTap) :is(#credential_picker_container, iframe[src*="accounts.google.com/gsi"],
+  shreddit-async-loader[bundlename*="xpromo"], xpromo-nsfw-blocking-container, [class*="xpromo"], [id*="xpromo"],
+  faceplate-partial[src*="xpromo"]) { display: none !important; }
 
 /* About page: no Feed/About tab bar (the feed is blocked anyway) */
 html.to.to-about main#main-content > div:has(a[href$="/about/"]):not(:has(aside)) { display: none !important; }

@@ -20,7 +20,7 @@ function themeSchema({ id, title, site, tagline, fontScale, extraEffects = [] })
       ]},
       { title: "Text", fields: [
         { key: "font", type: "select", default: "jetbrains", label: "Font", options: {
-          jetbrains: "JetBrains Mono (falls back to any installed mono font)", system: "System monospace", site: "Keep the site's font" } },
+          jetbrains: "JetBrains Mono (built in)", system: "System monospace", site: "Keep the site's font" } },
         { key: "fontScale", type: "range", default: fontScale, min: 85, max: 140, step: 5, unit: "%", label: "Text size" },
       ]},
       { title: "Effects", fields: [

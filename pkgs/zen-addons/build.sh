@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
 # Assemble each add-on (its own folder + the shared files it needs), lint it with
 # Mozilla's web-ext (same checks as addons.mozilla.org) and write upload-ready zips to dist/.
-#   ./build.sh            lint + build all four
+#   ./build.sh            lint + build all of them
 #   ./build.sh thread-only
 set -euo pipefail
 cd "$(dirname "$0")"
 
 COMMON="settings.js schema-base.js ui.css ui.js options.html options.js popup.html popup.js"
 FOCUS="blocked.html blocked.css blocked.js"
-THEME="palettes.js effects.css theme-content.js"
-declare -A KIND=( [thread-only]=focus [subs-only]=focus [neon-reddit]=theme [neon-youtube]=theme )
+THEME="palettes.js effects.css theme-content.js JetBrainsMono.woff2 JetBrainsMono-Italic.woff2 JetBrainsMono-OFL.txt"
+declare -A KIND=( [thread-only]=focus [subs-only]=focus [neon-reddit]=theme [neon-youtube]=theme [container-ips]=plain )
 
 stage() { # stage <name> <dest>
   local name=$1 dest=$2 extra
   rm -rf "$dest"; mkdir -p "$dest"
   cp -r "$name"/. "$dest"/
-  [[ ${KIND[$name]} == focus ]] && extra=$FOCUS || extra=$THEME
-  for f in $COMMON $extra; do cp "shared/$f" "$dest/"; done
+  case ${KIND[$name]} in
+    focus) extra="$COMMON $FOCUS" ;;
+    theme) extra="$COMMON $THEME" ;;
+    *)     extra="" ;; # self-contained
+  esac
+  for f in $extra; do cp "shared/$f" "$dest/"; done
   cp LICENSE "$dest/"
   rm -f "$dest"/icons/*.svg.bak
 }

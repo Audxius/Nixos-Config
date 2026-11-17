@@ -379,3 +379,52 @@ html.nty:not(.nt-off-labels) .so-nav-link::after  { content: "]"; color: var(--n
 html.nty .so-nav-link:hover { color: var(--nt-c1) !important; border-color: var(--nt-line); text-shadow: 0 0 8px color-mix(in srgb, var(--nt-c1) 53%, transparent); }
 html.nty .so-nav-link.active { color: var(--nt-c1) !important; border-color: var(--nt-line-hi); box-shadow: inset 0 0 12px color-mix(in srgb, var(--nt-c1) 20%, transparent); text-shadow: 0 0 8px color-mix(in srgb, var(--nt-c1) 67%, transparent); }
 @media (max-width: 760px) { html.nty .so-nav-link::before, html.nty .so-nav-link::after { content: none !important; } }
+
+
+/* ============================ m.youtube.com (phones) ============================
+   Colours: mobile.js re-points the mobile site's hashed tokens. This part is type + chrome.
+   html.nty-m = mobile site. */
+
+html.nty-m :is(ytm-app, ytm-app *, bottom-sheet-container *, .bottom-sheet-layout *, ytm-mobile-topbar-renderer *, ytm-pivot-bar-renderer *) {
+  font-family: var(--nt-font) !important;
+}
+html.nty-m ytm-app { font-size: calc(var(--nt-scale) * 100%); }
+
+/* top bar + bottom tab bar: dark frosted glass (the tab bar colour is hard-coded in one variant) */
+html.nty-m :is(ytm-mobile-topbar-renderer, .mobile-topbar-header-background, ytm-pivot-bar-renderer, ytm-pivot-bar-renderer.frosted-glass) {
+  background-color: color-mix(in srgb, var(--nt-bg) 92%, transparent) !important;
+}
+html.nty-m ytm-mobile-topbar-renderer { border-bottom: 1px solid var(--nt-line) !important; }
+html.nty-m ytm-pivot-bar-renderer { border-top: 1px solid var(--nt-line) !important; }
+html.nty-m ytm-pivot-bar-item-renderer :is(.pivot-bar-item-title, c3-icon) { color: var(--nt-dim) !important; }
+html.nty-m ytm-pivot-bar-item-renderer [aria-selected="true"] :is(.pivot-bar-item-title, c3-icon) {
+  color: var(--nt-c1) !important; text-shadow: 0 0 8px color-mix(in srgb, var(--nt-c1) 60%, transparent);
+}
+html.nty-m .pivot-bar-item-title { letter-spacing: .08em; text-transform: lowercase; }
+
+/* titles */
+html.nty-m :is(.media-item-headline, [class*="YtmCompactMediaItemHeadline"], .ytVideoMetadataViewModelTitle, .slim-video-information-title,
+  .ytPageHeaderViewModelTitle h1, .shelf-header h2, .shelf-header h3, ytm-shelf-renderer h2) {
+  color: var(--nt-strong) !important; text-shadow: 0 0 10px color-mix(in srgb, var(--nt-c1) 30%, transparent);
+}
+html.nty-m :is(.media-item-headline, [class*="YtmCompactMediaItemHeadline"]) { font-weight: 600 !important; letter-spacing: -0.01em; }
+/* channel names in lists */
+html.nty-m :is(.media-item-byline .ytAttributedStringHost:first-child, [class*="YtmCompactMediaItemByline"]:first-of-type) { color: var(--nt-c3) !important; }
+
+/* thumbnails: thin frame like the desktop cards */
+html.nty-m :is(.media-item-thumbnail-container, .YtmCompactMediaItemImage, ytm-compact-thumbnail) {
+  outline: 1px solid var(--nt-line); outline-offset: -1px;
+}
+
+/* section label on the subscriptions feed */
+html.nty-m.nty-subs:not(.nt-off-labels) ytm-browse::before {
+  content: "// SUBSCRIPTIONS"; display: block; padding: 14px 12px 4px;
+  font: 700 11px var(--nt-font); letter-spacing: .22em; color: var(--nt-c2);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--nt-c2) 53%, transparent);
+}
+
+/* chips (Latest / Popular / Oldest, search filters) */
+html.nty-m chip-view-model [class*="ytChipShapeChip"] { border: 1px solid var(--nt-line) !important; }
+html.nty-m chip-view-model [class*="ytChipShapeActive"] {
+  background: color-mix(in srgb, var(--nt-c1) 15%, transparent) !important; color: var(--nt-c1) !important; border-color: var(--nt-c1) !important;
+}

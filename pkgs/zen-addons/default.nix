@@ -7,21 +7,22 @@
 let
   common = [ "settings.js" "schema-base.js" "ui.css" "ui.js" "options.html" "options.js" "popup.html" "popup.js" ];
   focus = [ "blocked.html" "blocked.css" "blocked.js" ];
-  theme = [ "palettes.js" "effects.css" "theme-content.js" ];
+  theme = [ "palettes.js" "effects.css" "theme-content.js" "JetBrainsMono.woff2" "JetBrainsMono-Italic.woff2" "JetBrainsMono-OFL.txt" ];
 
   mkAddon = { dir, kind }:
     let
       src = ./. + "/${dir}";
       manifest = builtins.fromJSON (builtins.readFile "${src}/manifest.json");
       addonId = manifest.browser_specific_settings.gecko.id;
-      shared = map (f: "${./shared}/${f}") (common ++ (if kind == "focus" then focus else theme));
+      shared = map (f: "${./shared}/${f}") (
+        if kind == "plain" then [ ] else common ++ (if kind == "focus" then focus else theme));
     in pkgs.runCommand "${dir}-${manifest.version}" {
       nativeBuildInputs = [ pkgs.zip ];
       passthru = { inherit addonId; };
     } ''
       mkdir stage && cd stage
       cp -r ${src}/. .
-      cp ${toString shared} .
+      ${pkgs.lib.optionalString (shared != [ ]) "cp ${toString shared} ."}
       cp ${./LICENSE} LICENSE
       chmod -R u+w .
       rm -f icons/*.svg
@@ -34,4 +35,5 @@ in {
   subs-only    = mkAddon { dir = "subs-only";    kind = "focus"; };  # YouTube: subscriptions only
   neon-reddit  = mkAddon { dir = "neon-reddit";  kind = "theme"; };  # Reddit terminal theme
   neon-youtube = mkAddon { dir = "neon-youtube"; kind = "theme"; };  # YouTube terminal theme
+  container-ips = mkAddon { dir = "container-ips"; kind = "plain"; }; # per-container Mullvad exit IPs
 }

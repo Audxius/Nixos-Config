@@ -4,7 +4,7 @@ browser.webRequest.onBeforeRequest.addListener(
     const s = await Settings.get();
     if (!Settings.active(s)) return {};
     const kind = soClassify(details.url, s);
-    if (kind === "home") return { redirectUrl: soLanding(s) };
+    if (kind === "home") return { redirectUrl: soLanding(s, details.url) };
     if (kind === "block") return { redirectUrl: browser.runtime.getURL("blocked.html") + "?from=" + encodeURIComponent(details.url) };
     return {};
   },

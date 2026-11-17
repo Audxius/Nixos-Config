@@ -1,6 +1,25 @@
 --- a/background.js
 +++ b/background.js
-@@ -364,14 +364,16 @@
+@@ -134,6 +134,18 @@
+   }
+ }
+ 
++// nix patch: a container you picked by hand (not tmp_N, not named in any rule) keeps whatever
++// you browse in it. Containers that rules use (e.g. "YouTube") behave like upstream: other
++// sites get pushed back out into temp containers, so a logged-in account's container stays clean.
++async function isPickedContainer(container) {
++  if (!container || /^tmp_\d+$/.test(container.name)) return false;
++  const { rules = '' } = await browser.storage.local.get('rules');
++  return !rules.split('\n').some((line) => {
++    const comma = line.indexOf(',');
++    return comma !== -1 && line.substring(comma + 1).trim() === container.name;
++  });
++}
++
+ // Replace a tab with a new one in a temporary or permanent container
+ // targetCookieStoreId: optional pre-resolved container ID; skips getContainerForDomain if provided
+ async function replaceTab(tab, newUrl = null, targetCookieStoreId = null) {
+@@ -364,14 +376,17 @@
      // Move to new temp container if:
      // 1. It's in a permanent container (domain-specific container) - but not if it's being restored
      // 2. It's in a temp container that already has other tabs with domains
@@ -15,13 +34,14 @@
 -        // Blank tab in permanent container - move to prevent contamination
 -        shouldMoveToNewContainer = true;
 -        reason = `inherited permanent container ${tab.cookieStoreId}`;
-+        // nix patch: a container you picked yourself keeps the tab; Default moves to a temp one
-+        shouldMoveToNewContainer = isDefaultContainer;
++        // nix patch: a container you picked by hand keeps the tab; Default and rule containers
++        // move it to a temp one
++        shouldMoveToNewContainer = isDefaultContainer || !(await isPickedContainer(container));
 +        reason = 'blank tab in Default container';
        } else {
          // Blank tab in temp container - check if container has other tabs with domains
          const containerTabs = await browser.tabs.query({ cookieStoreId: tab.cookieStoreId });
-@@ -395,7 +397,8 @@
+@@ -395,7 +410,8 @@
          try {
            const tempContainer = await createTempContainer();
            const newTab = await browser.tabs.create({
@@ -31,12 +51,12 @@
              cookieStoreId: tempContainer.cookieStoreId,
              index: tab.index,
              windowId: tab.windowId,
-@@ -698,6 +701,22 @@
+@@ -698,6 +714,22 @@
        return;
      }
  
-+    // nix patch: a tab in a container you picked yourself stays there
-+    if (currentContainer && !isTempContainer && !targetContainerId) {
++    // nix patch: a tab in a container you picked by hand stays there
++    if (!targetContainerId && (await isPickedContainer(currentContainer))) {
 +      tabUrls.set(tabId, newUrl);
 +      return;
 +    }
@@ -54,12 +74,12 @@
      // Check opener for same-domain navigation.
      // Skip if a permanent container rule exists and the opener isn't in it — the rule takes precedence.
      if (tab.openerTabId) {
-@@ -889,6 +908,9 @@
+@@ -889,6 +921,9 @@
          return;
        }
      }
-+    // nix patch: a new tab created in a container you picked yourself stays there
-+    if (currentContainer && !isTempContainer) return;
++    // nix patch: a new tab created in a container you picked by hand stays there
++    if (await isPickedContainer(currentContainer)) return;
 +
      // Check if there's an opener tab and if domains match
      if (openerTab) {

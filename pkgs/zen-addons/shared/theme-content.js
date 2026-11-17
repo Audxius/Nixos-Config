@@ -32,34 +32,49 @@ function pageClasses() {
 }
 setInterval(() => { if (S && S.enabled) pageClasses(); }, 300);
 
-// Optional: keep the overlays (scanlines/vignette) off the video player.
-let holeTimer = null, holeUpdate = null, holeListeners = false;
+// Optional: keep the overlays (scanlines/vignette) off media. THEME.hole = { selector, key, min }:
+// when setting `key` is false, every visible element matching `selector` (at least `min` px each way)
+// gets a hole cut in both overlays. effects.css reads --nt-mask / --nt-mask-comp.
+const MAX_HOLES = 24;
+let holeTimer = null, holeListeners = false, lastMask = "";
+function holeUpdate() {
+  const { selector, min = 50 } = THEME.hole;
+  const boxes = [];
+  for (const el of document.querySelectorAll(selector)) {
+    const r = el.getBoundingClientRect();
+    if (r.width < min || r.height < min || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+    // skip media nested inside a box we already cut (gallery > img)
+    if (boxes.some(b => r.left >= b.left - 1 && r.top >= b.top - 1 && r.right <= b.right + 1 && r.bottom <= b.bottom + 1)) continue;
+    boxes.push(r);
+    if (boxes.length >= MAX_HOLES) break;
+  }
+  if (!boxes.length) { if (lastMask) { root.classList.remove("nt-hole"); lastMask = ""; } return; }
+  // full layer on top, holes below: holes are unioned (add), then subtracted from the full layer
+  const px = v => Math.round(v) + "px";
+  const mask = ["linear-gradient(#000 0 0)", ...boxes.map(r => `linear-gradient(#000 0 0) ${px(r.left)} ${px(r.top)} / ${px(r.width)} ${px(r.height)} no-repeat`)].join(", ");
+  if (mask === lastMask) return;
+  lastMask = mask;
+  root.style.setProperty("--nt-mask", mask);
+  root.style.setProperty("--nt-mask-comp", ["subtract", ...boxes.map(() => "add")].join(", "));
+  root.classList.add("nt-hole");
+}
 function hole(want) {
-  if (!want) { clearInterval(holeTimer); holeTimer = null; root.classList.remove("nt-hole"); return; }
+  if (!want) { clearInterval(holeTimer); holeTimer = null; lastMask = ""; root.classList.remove("nt-hole"); return; }
   if (holeTimer) return;
-  const update = () => {
-    const p = THEME.videoSelector && document.querySelector(THEME.videoSelector);
-    const r = p && p.getBoundingClientRect();
-    if (!r || r.width < 50 || r.height < 50 || r.bottom < 0 || r.top > innerHeight) { root.classList.remove("nt-hole"); return; }
-    root.style.setProperty("--nt-hx", r.left + "px");
-    root.style.setProperty("--nt-hy", r.top + "px");
-    root.style.setProperty("--nt-hw", r.width + "px");
-    root.style.setProperty("--nt-hh", r.height + "px");
-    root.classList.add("nt-hole");
-  };
-  holeTimer = setInterval(update, 250);
-  holeUpdate = update;
+  holeTimer = setInterval(holeUpdate, 250);
   if (!holeListeners) {
     holeListeners = true;
-    addEventListener("scroll", () => holeTimer && requestAnimationFrame(holeUpdate), { passive: true });
+    addEventListener("scroll", () => holeTimer && requestAnimationFrame(holeUpdate), { passive: true, capture: true });
     addEventListener("resize", () => holeTimer && holeUpdate());
   }
-  update();
+  holeUpdate();
 }
 
 function load(s) {
   S = s; lastPath = ""; apply();
-  if (THEME.videoSelector) hole(s.enabled && s.videoScanlines === false && (s.scanlines !== false || s.vignette !== false));
+  root.classList.toggle("nt-media-fx", !!(THEME.hole && s[THEME.hole.key]));
+  if (THEME.hole) hole(s.enabled && s[THEME.hole.key] === false && (s.scanlines !== false || s.vignette !== false));
+  if (typeof themeLoaded === "function") themeLoaded(s);   // per-site extras (mobile YouTube)
 }
 Settings.get().then(load);
 Settings.onChange(load);

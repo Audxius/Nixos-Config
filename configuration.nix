@@ -3,7 +3,7 @@
 {
   imports = [
     ./hardware-configuration.nix
-    # ./system/nvidia.nix   # off for now: its Vulkan driver crashes the Godot editor
+    ./system/nvidia.nix   # needed for HDMI (wired to the RTX 3050); keeps Godot on Intel
     ./system/mullvad-tailscale.nix
     ./system/work.nix
     inputs.home-manager.nixosModules.home-manager
@@ -19,8 +19,12 @@
   };
 
   nixpkgs.config.allowUnfree = true;
+  # onlyoffice-desktopeditors still depends on gtk2, which nixpkgs now marks broken (removal planned before 27.05)
+  nixpkgs.config.problems.handlers."gtk+".broken = "warn";
   nixpkgs.overlays = [
     (final: prev: { snow = final.callPackage ./pkgs/snow { }; })
+    # modrinth-app: upstream AppImage instead of nixpkgs (unfree, so never cached → long source builds)
+    (final: prev: { modrinth-app = final.callPackage ./pkgs/modrinth-app { }; })
     # trayscale 0.19.0 hangs on start with tailscale >= 1.104 (removed NotifyInitialNetMap
     # watch bit -> 400). Drop once nixpkgs ships >= 0.20.0.
     (final: prev: {
@@ -82,8 +86,8 @@
   fileSystems."/".options = [ "noatime" ];
 
   # ---- Hardware ----
-  # Intel iGPU only (nvidia.nix is off): keep nouveau off the RTX 3050 and let
-  # it power down
+  # Intel iGPU drives the desktop; nvidia.nix runs the RTX 3050 (and its HDMI
+  # port) in PRIME offload. Keep nouveau off it and let it power down when idle
   hardware.graphics.enable = true;
   boot.blacklistedKernelModules = [ "nouveau" ];
   services.udev.extraRules = ''
@@ -125,9 +129,9 @@
     "vm.swappiness" = 180;     # zram is fast, swap to it eagerly
     "vm.page-cluster" = 0;
   };
-  services.scx = {
+  services.scx-loader = {
     enable = true;
-    scheduler = "scx_lavd";    # keeps the desktop smooth under load
+    config.default_sched = "scx_lavd";    # keeps the desktop smooth under load
   };
   services.journald.settings.Journal.SystemMaxUse = "250M";
 

@@ -43,7 +43,7 @@ const PALETTES = {
 };
 
 const FONTS = {
-  jetbrains: '"JetBrainsMono Nerd Font", "JetBrainsMono NF", "JetBrains Mono", "Fira Code", Hack, "DejaVu Sans Mono", ui-monospace, monospace',
+  jetbrains: '"Neon Terminal Mono", "JetBrainsMono Nerd Font", "JetBrainsMono NF", "JetBrains Mono", "Fira Code", Hack, "DejaVu Sans Mono", ui-monospace, monospace',
   system: 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace',
   // "site" is filled in per theme (Reddit / YouTube default UI font)
 };

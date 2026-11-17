@@ -42,6 +42,13 @@
     # search by filename, just not file contents
     configFile.baloofilerc."Basic Settings"."Indexing-Enabled" = false;
 
+    # Default terminal is kitty (konsole isn't installed): used by "Run in
+    # terminal" .desktop files, Dolphin's "Open Terminal" and so on
+    configFile.kdeglobals.General = {
+      TerminalApplication = "kitty";
+      TerminalService = "kitty.desktop";
+    };
+
     # Added this back from ente auth
     configFile.kwalletrc = {
       Wallet.Enabled = true;

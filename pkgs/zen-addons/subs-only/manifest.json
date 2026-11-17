@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Subs Only: Focus Mode for YouTube",
   "short_name": "Subs Only",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "YouTube without the algorithm. Opens on your subscriptions in date order, removes Shorts, the home feed, suggested videos and hover previews, and swaps the sidebar for two links.",
   "author": "audxius",
   "browser_specific_settings": {
@@ -10,13 +10,14 @@
       "id": "subs-only@audxius",
       "strict_min_version": "142.0",
       "data_collection_permissions": { "required": ["none"] }
-    }
+    },
+    "gecko_android": { "strict_min_version": "142.0" }
   },
   "icons": { "32": "icons/icon-32.png", "48": "icons/icon-48.png", "96": "icons/icon-96.png", "128": "icons/icon-128.png" },
   "permissions": ["storage", "webRequest", "webRequestBlocking", "*://*.youtube.com/*"],
   "background": { "scripts": ["schema.js", "settings.js", "rules.js", "background.js"] },
   "content_scripts": [{
-    "matches": ["*://www.youtube.com/*", "*://youtube.com/*"],
+    "matches": ["*://www.youtube.com/*", "*://m.youtube.com/*", "*://youtube.com/*"],
     "js": ["schema.js", "settings.js", "rules.js", "content.js"],
     "css": ["focus.css"],
     "run_at": "document_start"

@@ -96,3 +96,50 @@ html.so:not(.so-off-noHoverPreview) :is(ytd-video-preview, #video-preview, ytd-m
   html.so ytd-video-renderer .text-wrapper { max-width: 100% !important; padding: 0 !important; }
   html.so :is(ytd-search ytd-two-column-search-results-renderer, ytd-search #container) { padding: 0 10px !important; max-width: 100% !important; box-sizing: border-box; }
 }
+
+/* ======================= m.youtube.com (phones) =======================
+   html.so-m = mobile site. Different app: ytm-* elements, a bottom tab bar
+   (Home / Shorts / + / Subscriptions / You) instead of the sidebar. */
+
+/* bottom tabs: Home goes to the landing page anyway, Shorts is blocked */
+/* tab classes vary by variant: "pivot-w2w" or "w2w pivot-bar-fallback-item" */
+html.so.so-home ytm-pivot-bar-item-renderer:has(> [class*="w2w"]) { display: none !important; }
+html.so:not(.so-off-hideShorts) ytm-pivot-bar-item-renderer:has(> [class*="shorts"]) { display: none !important; }
+html.so:not(.so-off-hideAccountChrome) ytm-pivot-bar-item-renderer:has(> :is([class*="create"], [class*="upload"])) { display: none !important; }
+
+/* shorts: shelves, grids and single Shorts in every list */
+html.so:not(.so-off-hideShorts) :is(
+  ytm-reel-shelf-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2,
+  ytm-video-with-context-renderer:has(a[href^="/shorts/"]), ytm-compact-video-renderer:has(a[href^="/shorts/"]),
+  ytm-rich-item-renderer:has(a[href^="/shorts/"]), ytm-rich-item-renderer:has(:is(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2)),
+  ytm-rich-section-renderer:has(:is(a[href^="/shorts/"], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, ytm-reel-shelf-renderer)),
+  grid-shelf-view-model:has(a[href^="/shorts/"]), ytm-shelf-renderer:has(a[href^="/shorts/"]),
+  ytm-item-section-renderer:has(> lazy-list > ytm-reel-shelf-renderer:only-child)
+) { display: none !important; }
+
+/* subscriptions: only the chronological list (keeps the channel avatar strip) */
+html.so:not(.so-off-subsChronological)[data-so-page="subs"] :is(ytm-rich-section-renderer, ytm-shelf-renderer:has(.shelf-header)) { display: none !important; }
+
+/* watch page: no related videos below the player, no end-screen walls */
+html.so:not(.so-off-hideSuggestions) :is(
+  .related-items-container, ytm-item-section-renderer[section-identifier="related-items"],
+  ytm-single-column-watch-next-results-renderer :is(ytm-reel-shelf-renderer, ytm-horizontal-card-list-renderer, ytm-merch-shelf-renderer)
+) { display: none !important; }
+html.so:not(.so-off-hideEndscreen) :is(.ytp-videowall-still, .ytp-autonav-endscreen, .ytp-autonav-endscreen-countdown-overlay,
+  .ytm-autonav-bar, .ytp-modern-videowall-still, .ytmVideoEndscreenHost, ytm-endscreen-renderer) { display: none !important; }
+html.so:not(.so-off-hideComments) :is(ytm-comment-section-renderer, ytm-comments-entry-point-header-renderer,
+  ytm-item-section-renderer[section-identifier="comment-item-section"],
+  yt-video-metadata-carousel-view-model[aria-label="Comments"]) { display: none !important; }
+html.so:not(.so-off-hideLiveChat) :is(ytm-live-chat-renderer, ytm-live-chat-frame, .live-chat-container) { display: none !important; }
+
+/* search: "People also watched", "For you" and similar algorithmic shelves (desktop + mobile) */
+html.so:not(.so-off-hideSuggestions) :is(ytd-search, ytm-search) :is(ytd-shelf-renderer, ytd-horizontal-card-list-renderer,
+  ytm-shelf-renderer, ytm-horizontal-card-list-renderer, ytd-reel-shelf-renderer) { display: none !important; }
+
+/* top bar */
+html.so:not(.so-off-hideLogo) ytm-home-logo { visibility: hidden !important; pointer-events: none !important; }
+html.so:not(.so-off-hideAccountChrome) ytm-mobile-topbar-renderer :is(
+  ytm-notification-topbar-button-renderer, button[aria-label*="otification"], ytm-button-renderer:has(a[href^="intent:"])
+) { display: none !important; }
+html.so:not(.so-off-hideVoiceAI) ytm-mobile-topbar-renderer :is(button[aria-label*="voice" i], .voice-search-button) { display: none !important; }
+html.so:not(.so-off-hideMemberships) ytm-slim-video-action-bar-renderer :is(ytm-sponsor-button, button-view-model:has(button[aria-label*="oin"])) { display: none !important; }
