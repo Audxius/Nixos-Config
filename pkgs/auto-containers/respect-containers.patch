@@ -1,0 +1,66 @@
+--- a/background.js
++++ b/background.js
+@@ -364,14 +364,16 @@
+     // Move to new temp container if:
+     // 1. It's in a permanent container (domain-specific container) - but not if it's being restored
+     // 2. It's in a temp container that already has other tabs with domains
+-    if (!isDefaultContainer) {
++    // nix patch: Default-container blank tabs get a fresh temp container right away, so the
++    // first page loads in place instead of the tab being closed and reopened
++    {
+       let shouldMoveToNewContainer = false;
+       let reason = '';
+ 
+       if (!isTempContainer) {
+-        // Blank tab in permanent container - move to prevent contamination
+-        shouldMoveToNewContainer = true;
+-        reason = `inherited permanent container ${tab.cookieStoreId}`;
++        // nix patch: a container you picked yourself keeps the tab; Default moves to a temp one
++        shouldMoveToNewContainer = isDefaultContainer;
++        reason = 'blank tab in Default container';
+       } else {
+         // Blank tab in temp container - check if container has other tabs with domains
+         const containerTabs = await browser.tabs.query({ cookieStoreId: tab.cookieStoreId });
+@@ -395,7 +397,8 @@
+         try {
+           const tempContainer = await createTempContainer();
+           const newTab = await browser.tabs.create({
+-            url: tab.url,
++            // nix patch: tabs.create rejects about:newtab; leaving url out opens the new tab page
++            url: tab.url === 'about:newtab' || tab.url === 'about:home' ? undefined : tab.url,
+             cookieStoreId: tempContainer.cookieStoreId,
+             index: tab.index,
+             windowId: tab.windowId,
+@@ -698,6 +701,22 @@
+       return;
+     }
+ 
++    // nix patch: a tab in a container you picked yourself stays there
++    if (currentContainer && !isTempContainer && !targetContainerId) {
++      tabUrls.set(tabId, newUrl);
++      return;
++    }
++    // nix patch: a blank tab that already has its own fresh temp container keeps it
++    if (isTempContainer && !currentDomain && !targetContainerId) {
++      const containerTabs = await browser.tabs.query({ cookieStoreId: tab.cookieStoreId });
++      if (!containerTabs.some((t) => t.id !== tabId && getDomain(t.url))) {
++        tabUrls.set(tabId, newUrl);
++        cancelDeletionTimer(tab.cookieStoreId);
++        startDeletionTimer(tab.cookieStoreId);
++        return;
++      }
++    }
++
+     // Check opener for same-domain navigation.
+     // Skip if a permanent container rule exists and the opener isn't in it — the rule takes precedence.
+     if (tab.openerTabId) {
+@@ -889,6 +908,9 @@
+         return;
+       }
+     }
++    // nix patch: a new tab created in a container you picked yourself stays there
++    if (currentContainer && !isTempContainer) return;
++
+     // Check if there's an opener tab and if domains match
+     if (openerTab) {
+       const openerDomain = getDomain(openerTab.url);

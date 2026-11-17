@@ -1,0 +1,16 @@
+{
+  "manifest_version": 2,
+  "name": "Container IPs",
+  "version": "1.0.0",
+  "description": "Gives every container its own Mullvad exit IP: each container's traffic goes through a different Mullvad SOCKS5 server in the country the VPN is connected to.",
+  "author": "audxius",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "container-ips@audxius",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": ["proxy", "contextualIdentities", "cookies", "<all_urls>"],
+  "background": { "scripts": ["background.js"] }
+}
