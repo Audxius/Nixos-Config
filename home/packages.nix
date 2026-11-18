@@ -38,5 +38,6 @@
     mullvad
     mullvad-vpn
     mullvad-browser
+    virtualbox
   ];
 }
