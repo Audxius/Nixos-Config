@@ -1,6 +1,0 @@
-# SSH keys (home/shell/ssh.nix). .env is synced to the homelab by Syncthing instead,
-# .env.work (work keys) stays on this laptop.
-.env
-.env.work
-# Syncthing marker folder
-.stfolder

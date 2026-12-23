@@ -1,4 +1,0 @@
-// Syncthing (home/apps/syncthing.nix) syncs only .env from this folder;
-// everything else here is in git.
-!/.env
-*
